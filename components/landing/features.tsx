@@ -4,32 +4,19 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
   {
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-    title: "Claude + Codex + Cursor + Copilot capture",
-    description:
-      "Four coding-agent harnesses, one unified local history and trace model.",
-  },
-  {
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z" />
         <path d="M12 3v18" />
         <path d="M3 12h18" />
       </svg>
     ),
-    title: "Local-first storage",
+    title: "Local-first append-only store",
     description: (
       <>
-        Everything stays in{" "}
+        Sessions persist to{" "}
         <code className="rounded bg-brand-bg-tertiary px-1 py-0.5 font-mono text-xs text-brand-accent-tertiary">
           ~/.thirdeye/
-        </code>
-        . No account or remote service required.
+        </code>{" "}
+        on macOS, Linux, and Windows. No account or remote service required.
       </>
     ),
   },
@@ -44,9 +31,9 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
         <path d="M14 12h6" />
       </svg>
     ),
-    title: "Pydantic Logfire export",
+    title: "Live OTel & Logfire traces",
     description:
-      "Optionally mirror completed turns as nested OpenTelemetry traces without adding hook latency.",
+      "Detached workers stream live mid-turn chat and tool spans with deterministic IDs into nested invoke_agent trees without slowing hooks.",
   },
   {
     icon: (
@@ -57,20 +44,19 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
         <path d="M8 17v-3" />
       </svg>
     ),
-    title: "Per-turn token usage",
+    title: "Exact cost & token accounting",
     description:
-      "JSONL sidecars + a SQLite index. Roll up by model, time, or platform.",
+      "Per-call JSONL + SQLite index with genai-prices effort separation, Grok costUsdTicks, Cursor Admin billing, and Copilot native units.",
   },
   {
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-        <line x1="7" x2="7.01" y1="7" y2="7" />
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
       </svg>
     ),
-    title: "Tag & search",
+    title: "Cloud Agents & headless VMs",
     description:
-      "Annotate any event with tags. Search substring or filter by platform, tag, or date.",
+      "Fail-open POSIX shims, synchronous THIRDEYE_OTEL_SYNC=1 flushes for ephemeral containers, and OS-managed REST/SSE background watchers.",
   },
   {
     icon: (
@@ -79,9 +65,20 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
       </svg>
     ),
-    title: "Evals as rubrics",
+    title: "Evals & thirdeye agent",
     description:
-      "Named directive rubrics graded by an installed CLI agent as LLM-as-judge.",
+      "Customizable LLM-as-judge rubrics via claude or codex, seq-anchored findings, batch runs, and interactive trace audits.",
+  },
+  {
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+        <line x1="7" x2="7.01" y1="7" y2="7" />
+      </svg>
+    ),
+    title: "Search, tags & agent skills",
+    description:
+      "Cross-platform search, persistent capture-env for WB_* workbench tags, and five bundled skills symlinked into every agent harness.",
   },
 ];
 
@@ -90,7 +87,7 @@ export function Features() {
     <section className="px-6 py-24 lg:px-8">
       <div className="mx-auto max-w-6xl xl:max-w-7xl">
         <div className="text-center">
-          <h2 className="text-3xl font-bold sm:text-4xl">
+          <h2 className="text-3xl font-bold sm:text-4xl text-balance">
             Everything you need to see what your agents did
           </h2>
         </div>
@@ -104,7 +101,7 @@ export function Features() {
               <div className="mb-4 inline-flex rounded-lg bg-brand-accent-primary/10 p-3 text-brand-accent-primary">
                 {feature.icon}
               </div>
-              <h3 className="text-lg font-semibold text-brand-text-primary">
+              <h3 className="whitespace-nowrap text-base font-semibold text-brand-text-primary">
                 {feature.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">

@@ -5,6 +5,8 @@ const columns = [
     title: "Product",
     links: [
       { label: "Docs", href: "/docs" },
+      { label: "Supported Platforms", href: "/docs/tracing" },
+      { label: "Cloud & Headless", href: "/docs/cloud-and-headless" },
       {
         label: "GitHub",
         href: "https://github.com/duncankmckinnon/thirdeye",
@@ -21,8 +23,10 @@ const columns = [
     title: "Resources",
     links: [
       { label: "Getting Started", href: "/docs/getting-started" },
+      { label: "Pydantic Logfire", href: "/docs/logfire" },
       { label: "CLI Reference", href: "/docs/cli-reference" },
-      { label: "Evals", href: "/docs/evals" },
+      { label: "Evals & Agent CLI", href: "/docs/evals" },
+      { label: "Agent Skills", href: "/docs/skills" },
     ],
   },
   {
@@ -36,6 +40,11 @@ const columns = [
       {
         label: "GitHub Issues",
         href: "https://github.com/duncankmckinnon/thirdeye/issues",
+        external: true,
+      },
+      {
+        label: "llms.txt",
+        href: "/llms.txt",
         external: true,
       },
     ],

@@ -1,19 +1,34 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
+const { mockTrack } = vi.hoisted(() => ({
+  mockTrack: vi.fn(),
+}));
+
+vi.mock("@vercel/analytics", () => ({
+  track: mockTrack,
+}));
+
 import { InstallCommand } from "@/components/landing/install-command";
 
 const BREW = "brew install duncankmckinnon/tap/thirdeye";
-const PIP = "pip install thrdi";
 const UV = "uv tool install thrdi";
+const PIPX = "pipx install thrdi";
+const PIP = "pip install thrdi";
 
 describe("InstallCommand", () => {
-  it("offers brew, pip, and uv", () => {
+  beforeEach(() => {
+    mockTrack.mockClear();
+  });
+
+  it("offers brew, uv, pipx, and pip", () => {
     render(<InstallCommand />);
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
       "brew",
-      "pip",
       "uv",
+      "pipx",
+      "pip",
     ]);
   });
 
@@ -26,17 +41,24 @@ describe("InstallCommand", () => {
     );
   });
 
-  it("swaps the command when another method is selected", async () => {
+  it("swaps the command and tracks selection when another method is clicked", async () => {
     const user = userEvent.setup();
     render(<InstallCommand />);
 
-    await user.click(screen.getByRole("tab", { name: "pip" }));
-    expect(screen.getByText(PIP)).toBeInTheDocument();
-    expect(screen.queryByText(BREW)).not.toBeInTheDocument();
-
     await user.click(screen.getByRole("tab", { name: "uv" }));
     expect(screen.getByText(UV)).toBeInTheDocument();
-    expect(screen.queryByText(PIP)).not.toBeInTheDocument();
+    expect(screen.queryByText(BREW)).not.toBeInTheDocument();
+    expect(mockTrack).toHaveBeenCalledWith("install_method_selected", {
+      method: "uv",
+    });
+
+    await user.click(screen.getByRole("tab", { name: "pipx" }));
+    expect(screen.getByText(PIPX)).toBeInTheDocument();
+    expect(screen.queryByText(UV)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "pip" }));
+    expect(screen.getByText(PIP)).toBeInTheDocument();
+    expect(screen.queryByText(PIPX)).not.toBeInTheDocument();
   });
 
   it("moves aria-selected to the active tab", async () => {
@@ -55,15 +77,18 @@ describe("InstallCommand", () => {
     );
   });
 
-  it("copies the currently selected command", async () => {
+  it("copies the currently selected command and tracks copy event", async () => {
     const user = userEvent.setup();
     render(<InstallCommand />);
 
     await user.click(screen.getByRole("tab", { name: "pip" }));
     await user.click(screen.getByLabelText("Copy to clipboard"));
 
-    // userEvent.setup() installs a clipboard stub we can read back.
     await expect(navigator.clipboard.readText()).resolves.toBe(PIP);
+    expect(mockTrack).toHaveBeenCalledWith("install_command_copied", {
+      method: "pip",
+      source: "install_command",
+    });
   });
 
   it("applies the requested size to the command box", () => {

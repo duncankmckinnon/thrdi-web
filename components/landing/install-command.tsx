@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { CopyButton } from "@/components/shared/copy-button";
+import { trackEvent } from "@/lib/analytics";
 
-type Method = "brew" | "pip" | "uv";
+type Method = "brew" | "uv" | "pipx" | "pip";
 
 const COMMANDS: Record<Method, string> = {
   brew: "brew install duncankmckinnon/tap/thirdeye",
-  pip: "pip install thrdi",
   uv: "uv tool install thrdi",
+  pipx: "pipx install thrdi",
+  pip: "pip install thrdi",
 };
 
 const SIZE_CLASSES = {
@@ -40,7 +42,10 @@ export function InstallCommand({
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setMethod(m)}
+              onClick={() => {
+                setMethod(m);
+                trackEvent("install_method_selected", { method: m });
+              }}
               className={`rounded-full px-3 py-1 transition-colors ${
                 selected
                   ? "bg-brand-accent-primary/15 text-brand-accent-tertiary"
@@ -60,6 +65,8 @@ export function InstallCommand({
         <span className="whitespace-nowrap text-brand-text-primary">{command}</span>
         <CopyButton
           text={command}
+          trackName="install_command_copied"
+          trackProps={{ method, source: "install_command" }}
           className="ml-2 text-brand-text-muted hover:text-brand-text-primary transition-colors"
         />
       </div>

@@ -1,6 +1,6 @@
 ---
 title: Tracing agents
-description: Attach thirdeye to Claude Code, Codex, Cursor, or GitHub Copilot CLI and capture structured turns.
+description: Attach thirdeye to Claude Code, Codex, Cursor, GitHub Copilot, Google Antigravity, or Grok Build and capture structured turns.
 order: 2
 ---
 
@@ -12,33 +12,39 @@ All captured data lives under `~/.thirdeye/traces/<platform>/<sid>/` (override t
 
 Enable any of these with `thirdeye add --<platform>`. Each one is idempotent and takes effect on the platform's *next* agent run.
 
-| Platform        | Command                  | What you should know                                                                                                          |
-|-----------------|--------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| **Claude Code** | `thirdeye add --claude`  | Captures the full session lifecycle and reconstructs every completed or interrupted turn, including nested subagents. Pairs with the bundled [agent skills](/docs/skills). |
-| **Codex**       | `thirdeye add --codex`   | Combines Codex notify and JSON hook events with rollout data to reconstruct turns, model calls, tool calls, permissions, token usage, and subagents. Use `--force` only to replace an existing notify program. |
-| **Cursor**      | `thirdeye add --cursor`  | Registers hooks in `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI. Reconstructs generations, model usage, shell and MCP calls, file edits and reads, generic tool events, and completed subagents. |
-| **Copilot**     | `thirdeye add --copilot` | Local, archive-first capture of the GitHub Copilot CLI: derives turns and usage from a durable, immutable local archive. |
+| Platform | Command | Config & capture model |
+|---|---|---|
+| **[Claude Code](/docs/claude)** | `thirdeye add --claude` | Writes `~/.claude/settings.json`. Captures 16 lifecycle hooks (`PreCompact`/`PostCompact`, `PermissionDenied`, `SubagentStart`/`SubagentStop`), links permission decisions, marks failed tools, and streams live mid-turn spans. |
+| **[Codex](/docs/codex)** | `thirdeye add --codex` | Writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Fuses hook events with rollout JSONL, nested code-mode tool calls, and deduplicated subagents. Pass `--force` only to replace an existing `notify` program. |
+| **[Cursor](/docs/cursor)** | `thirdeye add --cursor` | Writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI (`preToolUse`, `subagentStart`, `subagentStop`, background/parallel `Task` trees, deduplicated interactions). Also supports Cloud Agent project hooks and REST/SSE sync. |
+| **[Copilot](/docs/copilot)** | `thirdeye add --copilot` | Writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`). Local, archive-first capture: preserves an immutable V1 archive and derives V2 turns, usage, and native nano-AI-unit accounting. |
+| **[Google Antigravity](/docs/antigravity)** | `thirdeye add --antigravity` | Installs a native local plugin at `~/.gemini/config/plugins/thirdeye/` covering Antigravity App, IDE, and `agy` CLI. Recovers `transcript_full.jsonl`, streams live spans, correlates `invoke_subagent`/`swarm` trees, and splits reasoning effort for accurate pricing. |
+| **[Grok Build](/docs/grok)** | `thirdeye add --grok` | Writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`) with 13 passive hooks. Correlates `updates.jsonl` and `summary.json`, records exact `costUsdTicks / 1e10` USD cost, and supports bot VMs and Cloud Agents. |
 
-Once captured, every platform shares the same query surface: `thirdeye list / events / search / usage / tag / eval` all work identically across them.
+Once captured, every platform shares the same query surface: `thirdeye list`, `events`, `search`, `usage`, `tag`, `eval`, and `agent` all work identically across them.
+
+## Live spans & structured turns
+
+For interactive turns, thirdeye assembles each turn — from user prompt through its final response, interruption, or error — together with its model calls, tool calls, permission requests, usage, and recursively nested subagent turns.
+
+When [Pydantic Logfire](/docs/logfire) export is enabled, supported harnesses (Claude Code, Cursor, Google Antigravity, and Grok Build) also emit completed `chat` and `tool` spans **mid-turn** using deterministic span IDs, then join them under the turn's `invoke_agent` span when the turn finishes. Local capture requires no remote service; Logfire export runs in a detached background worker (or synchronously when `THIRDEYE_OTEL_SYNC=1` is set in headless VMs).
+
+## Cross-platform provenance guard
+
+When multiple tools share a repository (for example `.cursor/` and `.grok/` hooks alongside Claude or Codex configs), thirdeye checks incoming hook payloads and environment markers (`GROK_HOOK_EVENT`, Cursor markers, PascalCase vs camelCase/snake_case event names) and rejects foreign payloads before they can pollute the wrong platform's trace store.
 
 ## Platform differences
 
 Capture format and storage layout are identical everywhere. A couple of setup details differ on Windows:
 
-- **Hook paths.** Hooks normally record the resolved absolute path to the `thirdeye`/`thrdi` binary. On Windows, if that path contains a space (common under `C:\Users\First Last\...`), thirdeye writes the bare binary name into the tool's config instead and lets `PATH` resolve it — this sidesteps shell-quoting differences between `cmd.exe`, PowerShell, and direct process creation.
-- **Concurrent reads.** POSIX locks let multiple readers share a lock; Windows locks are exclusive-only, so concurrent reads serialize instead of running in parallel. This only affects throughput under heavy contention — reads and writes are equally correct on both platforms.
-
-## Structured turn traces
-
-The tracing adapters assemble a whole turn before export: one user prompt through its final response, interruption, or error. Each turn includes its model calls, the tool calls requested by each model call, permission prompts, usage, and recursively nested subagent turns. This preserves parent-child relationships and real start/end timestamps instead of flattening hook events into an unordered timeline.
-
-Local capture requires no remote service. If you enable [Pydantic Logfire](/docs/logfire), the same completed-turn model is exported as a nested OpenTelemetry trace in a detached worker.
+- **Hook paths.** Hooks normally record the resolved absolute path to the `thirdeye` / `thrdi` binary. On Windows, if that path contains a space (common under `C:\Users\First Last\...`), thirdeye writes the bare binary name into the tool's config instead and lets `PATH` resolve it — sidestepping shell-quoting differences between `cmd.exe`, PowerShell, and direct process creation.
+- **Concurrent reads.** POSIX locks let multiple readers share a lock; Windows locks are exclusive-only, so concurrent reads serialize instead of running in parallel. Reads and writes are equally correct on both platforms.
 
 ## Verify
 
 ```bash
 # Run any agent prompt, then:
-thirdeye list --platform <name>     # session appears at the top
+thirdeye list --platform <name> --tree
 ```
 
 For a deeper look, [agent skills](/docs/skills) walk an agent through inspecting its own runs — install `use-thirdeye` and ask your agent to "find recent sessions and summarize what they did."
@@ -50,6 +56,7 @@ For a deeper look, [agent skills](/docs/skills) walk an agent through inspecting
 ## Troubleshooting
 
 - **No sessions appear after `add`.** `add` takes effect on the *next* agent run. Start a new session and check `thirdeye list` again.
-- **Duplicate hook entries.** Shouldn't happen — `add` is idempotent. If it does, run `thirdeye remove --<platform>` then `thirdeye add --<platform>` to reset.
-- **A removed Gemini hook still runs.** Run `thirdeye add --list`; it reports stale hook commands that should be removed from Gemini's config file.
-- **Usage rows missing.** See [Token usage](/docs/usage-tokens#troubleshooting); the usage sidecar is written by a separate path that may need `thirdeye usage reindex`.
+- **Antigravity plugin installed but not firing.** Run `thirdeye add --antigravity` or check **Antigravity Settings -> Plugins** (`agy plugin enable thirdeye`) to ensure the `thirdeye` plugin is enabled.
+- **Duplicate hook entries.** `add` is idempotent, so rerunning shouldn't duplicate entries. If a config file was edited manually, run `thirdeye remove --<platform>` then `thirdeye add --<platform>` to reset.
+- **Stale hook warnings.** Run `thirdeye add --list`; it lists all supported platforms and warns about any orphaned hooks from removed integrations in `~/.gemini/settings.json`.
+- **Usage rows missing.** See [Token usage & cost](/docs/usage-tokens#troubleshooting); run `thirdeye usage reindex` or `thirdeye usage errors` if needed.

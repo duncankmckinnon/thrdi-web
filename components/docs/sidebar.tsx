@@ -14,13 +14,6 @@ interface SidebarProps {
   docs: DocItem[];
 }
 
-function isDescendantActive(docs: DocItem[], slug: string, pathname: string): boolean {
-  const children = docs.filter((d) => d.parent === slug);
-  return children.some(
-    (d) => pathname === `/docs/${d.slug}` || isDescendantActive(docs, d.slug, pathname),
-  );
-}
-
 function NavTree({
   docs,
   pathname,
@@ -38,7 +31,7 @@ function NavTree({
   if (items.length === 0) return null;
 
   return (
-    <ul className={depth > 0 ? "ml-4 mt-1 space-y-0.5" : "space-y-1"}>
+    <ul className={depth > 0 ? "ml-3 mt-1 space-y-0.5 border-l border-brand-bg-tertiary/70 pl-2" : "space-y-1"}>
       {items.map((doc) => (
         <NavItem
           key={doc.slug}
@@ -70,19 +63,18 @@ function NavItem({
   const isActive = pathname === href;
   const children = docs.filter((d) => d.parent === doc.slug);
   const hasChildren = children.length > 0;
-  const childActive = hasChildren && isDescendantActive(docs, doc.slug, pathname);
-  const [isExpanded, setIsExpanded] = useState(isActive || childActive);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   return (
     <li>
-      <div className="flex items-center">
+      <div className="flex min-w-0 items-center gap-1">
         <Link
           href={href}
           onClick={() => {
             onNavigate();
             if (hasChildren) setIsExpanded(true);
           }}
-          className={`flex-1 block px-3 py-1.5 rounded-lg text-sm transition-colors ${
+          className={`flex-1 min-w-0 block truncate whitespace-nowrap px-3 py-1.5 rounded-lg text-[13.5px] leading-snug transition-colors ${
             isActive
               ? "bg-brand-accent-primary/10 text-brand-accent-primary border-l-2 border-brand-accent-primary"
               : depth > 0
@@ -162,7 +154,7 @@ export function Sidebar({ docs }: SidebarProps) {
 
       {/* Mobile sidebar */}
       <aside
-        className={`lg:hidden fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 bg-brand-bg-primary border-r border-brand-bg-tertiary p-4 overflow-y-auto transition-transform ${
+        className={`lg:hidden fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-[17.5rem] bg-brand-bg-primary border-r border-brand-bg-tertiary p-4 overflow-y-auto transition-transform ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -170,7 +162,7 @@ export function Sidebar({ docs }: SidebarProps) {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-brand-bg-tertiary p-4">
+      <aside className="hidden lg:block w-[17.5rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-brand-bg-tertiary p-4">
         <nav>{navLinks}</nav>
       </aside>
     </>

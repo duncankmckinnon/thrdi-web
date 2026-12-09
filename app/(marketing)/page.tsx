@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/landing/hero";
+import { SupportedPlatforms } from "@/components/landing/platforms";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Features } from "@/components/landing/features";
 import { CodeExample } from "@/components/landing/code-example";
@@ -8,7 +9,7 @@ import { CtaFooter } from "@/components/landing/cta-footer";
 export const metadata: Metadata = {
   title: "thirdeye — Trace every agent session, locally",
   description:
-    "Local-first observability for Claude Code, Codex, Cursor, and Copilot. Keep traces on your filesystem, or mirror structured turn traces to Pydantic Logfire.",
+    "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, and Grok Build — from workstations to headless VMs and Cloud Agents, with live Pydantic Logfire export.",
 };
 
 export default function LandingPage() {
@@ -16,15 +17,18 @@ export default function LandingPage() {
     <>
       <Hero />
       <section className="bg-brand-bg-secondary/50">
+        <SupportedPlatforms />
+      </section>
+      <section>
         <HowItWorks />
       </section>
-      <section className="py-16">
+      <section className="py-20 bg-brand-bg-secondary/50">
         <CodeExample />
       </section>
-      <section className="py-24 bg-brand-bg-secondary/50">
+      <section className="py-20">
         <Features />
       </section>
-      <section className="py-20">
+      <section className="py-16 bg-brand-bg-secondary/50">
         <CtaFooter />
       </section>
     </>

@@ -10,6 +10,7 @@ describe("CtaFooter", () => {
     expect(screen.getByRole("heading", { name: "Sync to Logfire" })).toBeInTheDocument();
     expect(screen.getByText("thirdeye logfire enable")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Pair with workbench" })).toBeInTheDocument();
+    expect(screen.getByText("thirdeye capture-env set 'WB_*'")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Open Thirdeye UI" })).toBeInTheDocument();
     expect(screen.getByText("thirdeye ui")).toBeInTheDocument();
     expect(

@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Install thirdeye and capture your first agent session.
+description: Install thirdeye and capture your first agent session across six platforms, headless VMs, and Cloud Agents.
 order: 1
 ---
 
@@ -16,14 +16,16 @@ thirdeye ships as `thrdi` on PyPI and `thirdeye` on Homebrew. The installed comm
 brew install duncankmckinnon/tap/thirdeye
 ```
 
-The Homebrew package includes the browser UI and Pydantic Logfire dependencies. You do not need to install the `ui` or `logfire` extras separately. Homebrew is macOS/Linux only — on Windows, install with `pipx` or `uv` instead.
+The Homebrew package includes the browser UI and Pydantic Logfire dependencies. You do not need to install separate extras. Homebrew is macOS/Linux only — on Windows, install with `uv` or `pipx` instead.
 
-### pipx / uv
+### uv / pipx / pip
 
 ```bash
+uv tool install thrdi
+# or
 pipx install thrdi
 # or
-uv tool install thrdi
+pip install thrdi
 ```
 
 Verify the install:
@@ -34,44 +36,51 @@ thirdeye --help
 
 ## Interactive setup
 
-Run the setup wizard to configure tracing, install the bundled agent skills, and optionally enable live Pydantic Logfire export in one flow:
+Run the guided setup wizard to configure tracing, install bundled agent skills, optionally enable live Pydantic Logfire export, and optionally start the Cloud Agents background watcher in one flow:
 
 ```bash
 thirdeye setup
 ```
 
-The wizard asks which agent platforms to trace, whether to install skills, and whether to enable Logfire. Logfire remains opt-in and, when selected, the wizard signs you in through the browser and mints the write token for you — there is no key to paste.
+The wizard walks through four steps:
 
-Skills are installed for the selected agents: `.claude/skills/` for Claude Code, `.codex/skills/` for Codex, and the shared `.agents/skills/` directory for Cursor and Copilot. If you skip every tracing platform but choose skills, the shared directory is used.
+1. **Agent tracing** — choose which of the six supported platforms to configure (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`).
+2. **Agent skills** — symlink the bundled skills into `.claude/skills/`, `.codex/skills/`, `.grok/skills/`, `~/.gemini/config/plugins/thirdeye/skills/`, and `.agents/skills/` (when Cursor is selected or as the shared fallback).
+3. **Pydantic Logfire** — opt-in browser sign-in that mints and saves a project write token without pasting keys.
+4. **Cloud Agents** — optionally save Grok Build / Cursor Cloud API keys and start the OS background watcher (`launchd`, `systemd --user`, or Windows Task Scheduler).
 
 ## Enable tracing
 
-If you prefer to configure each piece separately, attach thirdeye to whichever agent CLIs you use. Each `add` is idempotent — running it twice leaves a single hook entry in place.
+If you prefer to configure each platform individually, attach thirdeye to whichever harnesses you use. Each `add` is idempotent — running it twice leaves a single hook entry in place.
 
 ```bash
 thirdeye add --claude        # Claude Code
 thirdeye add --codex         # OpenAI Codex CLI
 thirdeye add --cursor        # Cursor IDE and CLI
-thirdeye add --copilot       # GitHub Copilot CLI
+thirdeye add --copilot       # GitHub Copilot
+thirdeye add --antigravity   # Google Antigravity
+thirdeye add --grok          # Grok Build
 ```
 
-After the next agent run on that platform, a session will appear in `thirdeye list`. See [Tracing agents](/docs/tracing) for what each integration does under the hood and how to verify it's wired up.
+After the next agent run on that platform, a session will appear in `thirdeye list`. See [Tracing agents](/docs/tracing) for what each integration does under the hood, or [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for bot VMs and ephemeral Cloud containers.
 
 ### Supported interfaces
 
-| Platform | IDE | CLI | Non-interactive |
-|---|---|---|---|
-| Claude Code | ✅ | ✅ | ✅ |
-| Codex | ✅ | ✅ | ✅ |
-| Cursor | ✅ | ✅ | ✅ |
-| Copilot | ✅ | ✅ | ✅ |
+| Platform | IDE | CLI | Headless / VM | Cloud |
+|---|---|---|---|---|
+| [Claude Code](/docs/claude) | ✅ | ✅ | ✅ | — |
+| [Codex](/docs/codex) | ✅ | ✅ | ✅ | — |
+| [Cursor](/docs/cursor) | ✅ | ✅ | ✅ | ✅ Hooks & API |
+| [Copilot](/docs/copilot) | — | ✅ | ✅ | — |
+| [Google Antigravity](/docs/antigravity) | ✅ | ✅ | ✅ | — |
+| [Grok Build](/docs/grok) | ✅ | ✅ | ✅ Bot VM | ✅ Hooks & API |
 
 ## Read your first session
 
-Once you've used your agent at least once after enabling tracing, your history is queryable:
+Once you have used your agent at least once after enabling tracing, your history is queryable:
 
 ```bash
-thirdeye list                  # every session, newest first
+thirdeye list                  # every session as JSONL, newest first
 thirdeye list --tree           # human-readable layout
 thirdeye events <id>           # one session's events, terse
 thirdeye event <id> <seq>      # one event, fully expanded
@@ -84,13 +93,14 @@ A typical first look:
 
 ```bash
 $ thirdeye list --tree
-claude    a3f2c8b1   ~/code/thrdi-web      2026-05-20 14:22   running
-claude    91e4d20a   ~/code/thirdeye       2026-05-20 11:03   done
-codex     7d12c9b3   ~/code/wbcli-web      2026-05-19 18:41   done
-cursor    62bc14fa   ~/code/workbench      2026-05-19 09:12   done
-copilot   1a9d7e5c   ~/code/valcore        2026-05-19 08:47   done
+f2a9c401  [antigravity]  ~/code/thrdi-web      open    events=64
+8b1e7d22  [grok]         ~/code/agent-worker   closed  events=53
+a3f2c8b1  [claude]       ~/code/thirdeye       open    events=47
+91e4d20a  [codex]        ~/code/workbench      closed  events=91
+7d12c9b3  [cursor]       ~/code/api-service    closed  events=38
+4e0f6b88  [copilot]      ~/code/docs-site      closed  events=19
 
-$ thirdeye tail a3f2c8 -n 3
+$ thirdeye tail f2a9c4 -n 3
 ```
 
 ## Detach
@@ -102,17 +112,21 @@ thirdeye remove --claude
 thirdeye remove --codex
 thirdeye remove --cursor
 thirdeye remove --copilot
+thirdeye remove --antigravity
+thirdeye remove --grok
 ```
 
 Existing session data on disk is untouched — you can re-enable later and pick up where you left off.
 
 ## What's next
 
-- **[Tracing agents](/docs/tracing)** — per-platform install details and verification steps.
-- **[Pydantic Logfire](/docs/logfire)** — optionally mirror structured turn traces live.
+- **[Tracing agents](/docs/tracing)** — cross-platform capture overview, live mid-turn spans, and provenance checks.
+- **[Claude Code](/docs/claude)**, **[Codex](/docs/codex)**, **[Cursor](/docs/cursor)**, **[Copilot](/docs/copilot)**, **[Google Antigravity](/docs/antigravity)**, and **[Grok Build](/docs/grok)** — per-platform setup, hooks, and pricing details.
+- **[Cloud Agents & Headless VMs](/docs/cloud-and-headless)** — persistent bot VMs, `.grok/` / `.cursor/` project hooks, and OS background watchers.
+- **[Pydantic Logfire](/docs/logfire)** — stream live mid-turn and completed turn traces to Logfire.
 - **[Search & tags](/docs/search-tags)** — slice your history by content, tag, platform, or time.
-- **[Token usage](/docs/usage-tokens)** — per-turn input/output token rollups.
-- **[Evaluations](/docs/evals)** — grade recorded sessions with LLM-as-judge rubrics.
-- **[Browser UI](/docs/ui)** — explore sessions, traces, evals, and usage charts in a local browser.
+- **[Token usage & cost](/docs/usage-tokens)** — per-call input/output token rollups and cost pricing.
+- **[Evaluations & agent CLI](/docs/evals)** — grade recorded sessions with LLM-as-judge rubrics or run `thirdeye agent`.
+- **[Browser UI](/docs/ui)** — explore sessions, traces, evals, usage charts, and settings in a local browser.
 - **[Agent skills](/docs/skills)** — let your agents inspect their own history.
-- **[Workbench integration](/docs/workbench)** — group parallel agent sessions by plan, task, role, and pipeline step.
+- **[Workbench integration](/docs/workbench)** — capture `WB_*` metadata as local tags and `wb.*` Logfire attributes.

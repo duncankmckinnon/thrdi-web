@@ -1,0 +1,79 @@
+---
+title: GitHub Copilot
+description: Archive-first V1-to-V2 capture, reconciliation, conservative attribution, and native billing for GitHub Copilot.
+order: 4
+parent: tracing
+---
+
+thirdeye captures local **GitHub Copilot** sessions using an archive-first, durable capture architecture designed to preserve source records even if Copilot cleans up its own state files later.
+
+> **Scope note:** Copilot integration targets local GitHub Copilot CLI recordings (`$COPILOT_HOME`, defaulting to `~/.copilot`). It does not claim support for native VS Code Copilot Chat, Copilot cloud history, or using Copilot as an `eval` / Ask backend.
+
+## Install
+
+```bash
+thirdeye add --copilot
+```
+
+This writes user-level hooks to `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`).
+
+## Archive-first V1 to V2 model
+
+Copilot capture separates immutable source archiving (**V1**) from derived turn/usage projections (**V2**):
+
+- **V1 raw archive**: Reads only `session-state/**/events.jsonl`, `workspace.yaml`, and `session-store.db` (`sessions`, `turns`, `assistant_usage_events`) inside the selected Copilot home — never credentials or token-bearing configs. Stores immutable envelopes (`copilot_transcript`, `copilot_database`, `copilot_hook`, `copilot_metadata`) with source locators and observation times.
+- **V2 derived projections**: Reconstructs main turns, nested child-agent subtrees, `usage.jsonl` sidecars, and export-eligibility boundaries from the retained V1 archive. Because V2 reads the retained archive rather than live Copilot files, you can rebuild derived indexes anytime without re-running Copilot:
+
+```bash
+thirdeye copilot reconcile
+thirdeye copilot reconcile --session-id <stored-session-id> --rebuild
+```
+
+`--rebuild` replaces derived V2 projections only — it preserves the V1 raw archive, session identities, and delivery history.
+
+## Source evidence & subagents
+
+- Turns are identified by `interactionId` + agent identity rather than resetting transcript `turnId` counters.
+- Child agents attach via `agentId`, `parentToolCallId`, and `subagent.started.data.toolCallId`, keeping interleaved transcript events under the right subtree.
+- Concurrent identical tool calls pair cleanly by invocation ID.
+- External hooks act as supplementary observations alongside transcript and database records; `assistant.abort` terminates a turn with `status = "interrupted"`.
+
+## Usage accounting & native billing
+
+`assistant_usage_events` database rows serve as the primary per-call accounting source:
+
+- **Native billing preserved**: Copilot's nano-AI-unit billing (`thirdeye.accounting.billing.kind = "copilot-native-unit"`) is preserved separately rather than folded into estimated USD model pricing.
+- **Attribution states**: Each usage row tracks whether ownership is `matched`, `pending`, `ambiguous`, or `conflicting`. Database row-ID reuse or incompatible revisions are quarantined (`usage_row_id_reuse`, `usage_revision_conflict`) rather than double-charged.
+- **Explicit accounting spans**: Terminal unmatched usage rows still appear in local accounting and export as explicit `accounting` spans — thirdeye never fabricates a synthetic turn just to place tokens.
+
+## Copilot commands and opt-in export
+
+```bash
+# Inspect source health, hook status, projection state, and export ledger
+thirdeye copilot status [--source-home PATH]
+
+# One-shot import from $COPILOT_HOME / ~/.copilot (refreshes local projections only)
+thirdeye copilot sync [--source-home PATH] [--session-id ID]
+
+# Poll $COPILOT_HOME continuously in the foreground (not started by add/setup)
+thirdeye copilot watch [--source-home PATH] [--interval 1.0]
+```
+
+`--source-home` resolution order is `--source-home`, then `COPILOT_HOME`, then `~/.copilot`.
+
+By default, plain `thirdeye copilot sync` and `thirdeye copilot reconcile` refresh **local projections only** without queueing historical sessions for Logfire export. To opt already-completed archived history into [Pydantic Logfire](/docs/logfire) export, pass `--export` explicitly:
+
+```bash
+thirdeye copilot sync --export
+thirdeye copilot reconcile --export
+```
+
+## Verify and detach
+
+```bash
+thirdeye copilot status
+thirdeye list --platform copilot --tree
+thirdeye remove --copilot
+```
+
+`remove --copilot` removes `$COPILOT_HOME/hooks/thirdeye.json` while keeping retained V1 archives and V2 projections under `~/.thirdeye/traces/copilot/` intact.

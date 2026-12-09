@@ -24,41 +24,57 @@ const sessions: {
   status: "open" | "closed";
 }[] = [
   {
+    sid: "f2a9c401",
+    platform: "antigravity",
+    cwd: "thrdi-web",
+    started: "2026-12-08 16:42",
+    events: 64,
+    status: "open",
+  },
+  {
+    sid: "8b1e7d22",
+    platform: "grok",
+    cwd: "agent-worker",
+    started: "2026-12-08 15:19",
+    events: 53,
+    status: "closed",
+  },
+  {
     sid: "a3f2c8b1",
     platform: "claude",
-    cwd: "thrdi-web",
-    started: "2026-05-22 14:08",
+    cwd: "thirdeye",
+    started: "2026-12-08 14:08",
     events: 47,
     status: "open",
   },
   {
     sid: "91e4d20a",
     platform: "codex",
-    cwd: "thirdeye",
-    started: "2026-05-22 11:03",
+    cwd: "workbench",
+    started: "2026-12-08 11:03",
     events: 91,
     status: "closed",
   },
   {
     sid: "7d12c9b3",
-    platform: "claude",
-    cwd: "wbcli-web",
-    started: "2026-05-21 18:41",
-    events: 23,
+    platform: "cursor",
+    cwd: "api-service",
+    started: "2026-12-07 18:41",
+    events: 38,
     status: "closed",
   },
   {
     sid: "4e0f6b88",
-    platform: "codex",
-    cwd: "workbench",
-    started: "2026-05-20 09:14",
-    events: 12,
+    platform: "copilot",
+    cwd: "docs-site",
+    started: "2026-12-07 09:14",
+    events: 19,
     status: "closed",
   },
 ];
 
-const savedViews = ["last 24h claude", "audit-tagged", "workbench"];
-const allTags = ["bug", "review", "audit", "exemplar", "refactor", "migration"];
+const savedViews = ["last 24h all", "cloud runs", "audit-tagged"];
+const allTags = ["cloud", "review", "bug", "audit", "exemplar", "plan-auth"];
 
 function StatusPill({ status }: { status: "open" | "closed" }) {
   const color = status === "open" ? "#5ce0c8" : palette.muted;
@@ -94,17 +110,20 @@ export function UIPreview() {
     padding: "0.4rem 0.9rem",
     cursor: "default",
     fontWeight: 500,
+    whiteSpace: "nowrap",
   };
   const thStyle: React.CSSProperties = {
     color: palette.muted,
     fontWeight: 500,
     textAlign: "left",
-    padding: "0.5rem 0.75rem",
+    padding: "0.45rem 0.6rem",
     borderBottom: `1px solid ${palette.border}`,
+    whiteSpace: "nowrap",
   };
   const tdStyle: React.CSSProperties = {
-    padding: "0.5rem 0.75rem",
+    padding: "0.45rem 0.6rem",
     borderBottom: `1px solid ${palette.border}`,
+    whiteSpace: "nowrap",
   };
 
   return (
@@ -146,10 +165,11 @@ export function UIPreview() {
             style={{ ...inputStyle, width: "100%", background: palette.bg }}
           />
         </div>
-        <nav style={{ display: "flex", gap: "1rem", color: palette.muted }}>
+        <nav style={{ display: "flex", gap: "1rem", color: palette.muted, whiteSpace: "nowrap" }}>
           <span>search</span>
           <span>evals</span>
           <span>usage</span>
+          <span>settings</span>
         </nav>
       </header>
 
@@ -157,8 +177,8 @@ export function UIPreview() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "180px 1fr",
-          gap: "1.25rem",
+          gridTemplateColumns: "164px 1fr",
+          gap: "1rem",
           padding: "1.25rem",
         }}
       >
@@ -186,6 +206,7 @@ export function UIPreview() {
                   justifyContent: "space-between",
                   padding: "0.3rem 0",
                   borderBottom: `1px solid ${palette.border}`,
+                  whiteSpace: "nowrap",
                 }}
               >
                 <span style={{ color: palette.accent }}>{v}</span>
@@ -348,25 +369,27 @@ export function UIPreview() {
             style={{
               border: `1px solid ${palette.border}`,
               borderRadius: 6,
-              overflow: "hidden",
+              overflowX: "auto",
+              overflowY: "hidden",
             }}
           >
             <table
               style={{
                 width: "100%",
+                minWidth: 560,
                 borderCollapse: "collapse",
                 tableLayout: "fixed",
               }}
             >
               <thead>
                 <tr>
-                  <th style={{ ...thStyle, width: 32 }}></th>
-                  <th style={{ ...thStyle, width: 96 }}>session</th>
-                  <th style={{ ...thStyle, width: 72 }}>platform</th>
+                  <th style={{ ...thStyle, width: 30 }}></th>
+                  <th style={{ ...thStyle, width: 84 }}>session</th>
+                  <th style={{ ...thStyle, width: 102 }}>platform</th>
                   <th style={thStyle}>cwd</th>
-                  <th style={{ ...thStyle, width: 140 }}>started</th>
+                  <th style={{ ...thStyle, width: 138 }}>started</th>
                   <th style={{ ...thStyle, width: 60, textAlign: "right" }}>events</th>
-                  <th style={{ ...thStyle, width: 70 }}>status</th>
+                  <th style={{ ...thStyle, width: 72 }}>status</th>
                 </tr>
               </thead>
               <tbody>
@@ -394,7 +417,16 @@ export function UIPreview() {
                       {s.sid}
                     </td>
                     <td style={tdStyle}>{s.platform}</td>
-                    <td style={{ ...tdStyle, color: palette.muted }}>{s.cwd}</td>
+                    <td
+                      style={{
+                        ...tdStyle,
+                        color: palette.muted,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {s.cwd}
+                    </td>
                     <td style={{ ...tdStyle, color: palette.muted }}>{s.started}</td>
                     <td style={{ ...tdStyle, textAlign: "right" }}>{s.events}</td>
                     <td style={tdStyle}>

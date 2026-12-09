@@ -1,21 +1,29 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { trackEvent, type AnalyticsProperties } from "@/lib/analytics";
 
 export function CopyButton({
   text,
   className = "",
+  trackName,
+  trackProps,
 }: {
   text: string;
   className?: string;
+  trackName?: string;
+  trackProps?: AnalyticsProperties;
 }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
     await navigator.clipboard.writeText(text);
+    if (trackName) {
+      trackEvent(trackName, trackProps);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  }, [text]);
+  }, [text, trackName, trackProps]);
 
   return (
     <button

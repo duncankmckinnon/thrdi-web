@@ -1,16 +1,25 @@
 ---
-title: Token usage
-description: Per-turn input/output token counts captured automatically.
+title: Token usage & cost
+description: Per-call token counts, cache accounting, and platform-accurate cost pricing captured automatically.
 order: 5
 ---
 
-thirdeye captures model name and token counts per turn into an append-only sidecar (`usage.jsonl`) and a global SQLite index (`usage.db`). Capture starts automatically on the next agent run after `thirdeye add` — there's nothing extra to enable.
+thirdeye captures model name and token counts per model call into an append-only sidecar (`usage.jsonl`) and a global SQLite index (`usage.db`). Capture starts automatically on the next agent run after `thirdeye add` — there is nothing extra to enable.
 
 ## Layout
 
 For each session, usage records land in `<thirdeye_home>/traces/<platform>/<sid>/usage.jsonl`. A separate global index at `<thirdeye_home>/usage.db` aggregates every session for fast cross-session queries. The JSONL files are the source of truth — the SQLite index can always be rebuilt from them.
 
-Each usage row has at least: `ts`, `model`, `platform`, `harness`, `input_tokens`, `output_tokens`, plus the session id and turn `seq`.
+Each usage row records `ts`, `platform`, `provider_name`, `response_model`, `input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `reasoning_output_tokens`, plus the `session_id`, `call_id`, and turn `seq`.
+
+## Token semantics & cost pricing
+
+- **Cache-inclusive `input_tokens`.** `gen_ai.usage.input_tokens` follows OpenTelemetry / Logfire's cache-inclusive convention (including cache read and cache creation tokens).
+- **Client-side `genai-prices` pricing.** When exporting to [Pydantic Logfire](/docs/logfire), thirdeye prices chat spans with `genai-prices` so `operation.cost` reflects cache discounts rather than overcharging cached tokens at full input rates.
+- **Antigravity reasoning effort.** Trailing suffixes (`-minimal`, `-low`, `-medium`, `-high`, `-xhigh`, `-max`) are split into `thirdeye.reasoning_effort` so `genai-prices` matches the underlying model (`gemini-4-neon`, `gemini-3.1-pro`, `claude-opus-4-6-thinking`) accurately.
+- **Grok Build exact USD cost.** Trusted `costUsdTicks / 1e10` from `updates.jsonl` is exported directly as `operation.cost` and `thirdeye.cost_usd`.
+- **Cursor Cloud Admin billing.** `thirdeye cursor sync`, `watch`, and `sync-usage` reconcile Team/Enterprise Admin API billing events (`cursor.billing.*`) while deduplicating against turns with inline token counts.
+- **GitHub Copilot native units.** Copilot's nano-AI-unit billing is preserved separately as `copilot-native-unit` rather than folded into estimated USD.
 
 ## Global rollup
 
@@ -18,11 +27,11 @@ Each usage row has at least: `ts`, `model`, `platform`, `harness`, `input_tokens
 thirdeye usage
 ```
 
-Lists sessions ordered by total token spend (newest sessions first by default; sort order configurable). Use this as your starting point when investigating cost.
+Lists sessions ordered by total token spend. Use this as your starting point when investigating cost:
 
 ```bash
-thirdeye usage --top 5 --since 2026-05-01
-thirdeye usage --platform claude --model "sonnet"
+thirdeye usage --top 10 --since 7d
+thirdeye usage --platform antigravity --model "gemini"
 ```
 
 ## Per-session detail
@@ -31,52 +40,60 @@ thirdeye usage --platform claude --model "sonnet"
 thirdeye usage <id>
 ```
 
-Per-turn rows for one session — input/output tokens against the event `seq` they belong to, so you can correlate spikes against `thirdeye events <id>`.
+Prints per-call rows for one session (`SEQ`, `TS`, `MODEL`, `INPUT`, `OUTPUT`, `CACHE_R`, `CACHE_C`, `TOTAL`), anchored to the event `seq` they belong to:
 
 ```bash
-thirdeye usage a3f2c8 --json | jq 'select(.output_tokens > 4000)'
+thirdeye usage f2a9c4 --json | jq 'select(.output_tokens > 4000)'
 ```
 
 ## Filters
 
 | Flag | Effect |
-|------|--------|
-| `--platform NAME` | Restrict to one platform (`claude`, `codex`, `cursor`, or `copilot`). |
-| `--harness NAME` | Restrict to one harness (e.g. CLI vs. IDE shim). |
-| `--model SUBSTR` | Substring match against model name. |
+|---|---|
+| `--platform NAME` | Restrict to one platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, or `grok`). `--harness` is an alias. |
+| `--model SUBSTR` | Substring match against `response_model`. |
 | `--since DATE` / `--until DATE` | Time window. |
-| `--top N` | Limit to the top N rows after sorting. |
-| `--sort total\|input\|output\|ts` | Sort key for the rollup. |
+| `--top N` | Limit to the top N rows after sorting (global rollup). |
+| `--sort total\|input\|output\|ts` | Sort key (`total` by default globally, `ts` per session). |
 
 ```bash
-thirdeye usage --sort output --top 10 --since 2026-05-01
-thirdeye usage --model gpt-5 --harness codex
+thirdeye usage --sort output --top 10 --since 2026-12-01
+thirdeye usage --model gpt-5 --platform codex
 ```
 
 ## Maintenance
 
 ### Reindex
 
-If the SQLite index drifts (e.g. you manually edited a sidecar, restored from backup, or upgraded thirdeye across a schema bump), rebuild it from the JSONL sidecars:
+If the SQLite index drifts (for example after restoring from backup or upgrading across a schema change), rebuild it from the JSONL sidecars — for all sessions or a single session:
 
 ```bash
 thirdeye usage reindex
+thirdeye usage reindex <id>
 ```
 
-Reindex reads every `usage.jsonl` under `<thirdeye_home>/traces/` and rewrites `usage.db` from scratch. Safe to run any time.
+### Reset
 
-### Capture errors
+Delete all captured usage sidecars (`usage.jsonl`, usage state files) and `usage.db` while leaving `events.alog`, `events.idx`, `tags.jsonl`, `meta.yaml`, and upstream agent transcripts untouched:
 
-If you suspect usage rows are missing for a session, check the capture audit log:
+```bash
+thirdeye usage reset --yes
+```
+
+Without `--yes`, `usage reset` prints a dry-run count of affected files and exits without deleting anything.
+
+### Capture and export errors
+
+Inspect `<thirdeye_home>/logs/usage-errors.jsonl` when usage parsing or Logfire export fails:
 
 ```bash
 thirdeye usage errors
+thirdeye usage errors -n 50 --platform antigravity --since 24h
+thirdeye usage errors --phase logfire_turn_export_spawn --json
 ```
-
-This tails the audit log thirdeye writes when usage parsing fails — typically because an agent emitted a new event shape thirdeye doesn't recognize yet. Each entry includes the session id, raw event, and reason.
 
 ## Troubleshooting
 
-- **No usage rows for a session.** Confirm the session is from *after* you ran `thirdeye add`. Capture is wired up at hook registration; pre-existing sessions don't backfill.
+- **No usage rows for a session.** Confirm the session ran *after* `thirdeye add`. Capture is wired at hook registration; pre-existing sessions do not backfill (except Copilot via `thirdeye copilot sync`).
 - **Numbers look stale.** Run `thirdeye usage reindex`.
-- **Per-turn rows missing for one platform.** Check `thirdeye usage errors` — the agent may be emitting a new event shape.
+- **Missing rows or Logfire spans.** Run `thirdeye usage errors` to see the exact phase, platform, and exception message.

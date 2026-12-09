@@ -1,0 +1,76 @@
+---
+title: Claude Code
+description: Lifecycle hooks, live mid-turn spans, permission decision linkage, and nested subagent tracing for Claude Code.
+order: 1
+parent: tracing
+---
+
+thirdeye captures **Claude Code** sessions across both the CLI and IDE/SDK integrations by registering hooks in `~/.claude/settings.json`.
+
+## Install
+
+```bash
+thirdeye add --claude
+```
+
+Or run [`thirdeye setup`](/docs/getting-started#interactive-setup), which configures Claude Code hooks, symlinks bundled skills into `.claude/skills/`, and optionally enables [Pydantic Logfire](/docs/logfire).
+
+## Lifecycle hooks
+
+`thirdeye add --claude` idempotently registers all 16 Claude Code lifecycle callbacks in `~/.claude/settings.json`:
+
+- `SessionStart`, `SessionEnd`
+- `UserPromptSubmit`, `UserPromptExpansion`
+- `PreToolUse`, `PostToolUse`, `PostToolUseFailure`
+- `PermissionRequest`, `PermissionDenied`
+- `SubagentStart`, `SubagentStop`
+- `PreCompact`, `PostCompact`
+- `Notification`
+- `Stop`, `StopFailure`
+
+## Live mid-turn spans and turn assembly
+
+During an active turn, `PostToolUse` and `PostToolUseFailure` emit completed `chat` and `tool` spans **mid-turn** using deterministic span IDs, so long tool chains appear in Logfire right away.
+
+When `Stop` or `StopFailure` fires, thirdeye assembles the complete turn tree (`invoke_agent`), links any live spans emitted earlier, and handles interrupted or subagent turns cleanly with output fallbacks:
+
+- **Tool failure status**: `PostToolUseFailure` delivers failures as `error` instead of `tool_response`, marking the exported `tool: <name>` span with OpenTelemetry `ERROR` status.
+- **Compaction & prompts**: `PreCompact`, `PostCompact`, and `UserPromptExpansion` remain recorded in the append-only session timeline.
+
+## Permission decisions
+
+`PermissionRequest` payloads include the tool name and input without a `tool_use_id`. thirdeye correlates each `PermissionRequest` with the preceding `PreToolUse` event and checks whether that `tool_use_id` later executed or triggered `PermissionDenied`:
+
+- Sets `thirdeye.permission.decision` to `approved`, `denied`, or `undecided` (for example when dismissed or interrupted).
+- Links the `permission_request: <tool>` span to the tool call via `gen_ai.tool.call.id`.
+
+## Subagent trees
+
+Claude Code dispatches subagents via `Task` (CLI) or `Agent` (SDK/VSCode harness). thirdeye recognizes both dispatch tool names and correlates them with `SubagentStart` and `SubagentStop` into nested `invoke_agent` spans with their own model and tool-call trees.
+
+## Token usage and pricing
+
+thirdeye tail-parses Claude's JSONL transcript (`message.usage`), collapsing per-content-block duplicate frames on read so token totals are never double-counted.
+
+- `gen_ai.usage.input_tokens` uses cache-inclusive counts (including `cache_read_input_tokens` and `cache_creation_input_tokens`).
+- Client-side `genai-prices` calculates accurate `operation.cost` on every `chat` span.
+- Turns export under `gen_ai.agent.name = "claude-code[<model>]"` (dominant model across the turn).
+
+## Bundled skills and Logfire MCP
+
+```bash
+thirdeye skills add --claude           # -> .claude/skills/
+thirdeye skills add -p ~/.claude/skills # user-level across all repos
+```
+
+To query exported traces directly from Claude Code, connect Logfire's MCP server — see [Query Logfire with MCP](/docs/logfire-mcp#claude-code).
+
+## Verify and detach
+
+```bash
+thirdeye list --platform claude --tree
+thirdeye usage --platform claude
+thirdeye remove --claude
+```
+
+`remove --claude` removes only thirdeye's hook entries from `~/.claude/settings.json` while keeping captured history under `~/.thirdeye/traces/claude/` intact.

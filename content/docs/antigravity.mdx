@@ -1,0 +1,97 @@
+---
+title: Google Antigravity
+description: Native plugin tracing for Antigravity App, IDE, and agy CLI with live spans, subagent trees, and reasoning-effort pricing.
+order: 5
+parent: tracing
+---
+
+thirdeye traces **Google Antigravity** across the Antigravity App, IDE, and `agy` CLI by installing a native local plugin at `~/.gemini/config/plugins/thirdeye/`.
+
+## Install
+
+```bash
+thirdeye add --antigravity
+```
+
+Or run the interactive [`thirdeye setup`](/docs/getting-started#interactive-setup) wizard, which installs the plugin, places bundled skills inside it, and optionally connects [Pydantic Logfire](/docs/logfire).
+
+### Native plugin layout
+
+Installing thirdeye as a native plugin avoids mutating a shared `~/.gemini/config/hooks.json` and lets you inspect or pause the plugin directly in Antigravity's Plugins UI:
+
+- `~/.gemini/config/plugins/thirdeye/plugin.json` — plugin manifest (`name: "thirdeye"`, homepage, repository).
+- `~/.gemini/config/plugins/thirdeye/hooks.json` — passive hook bindings pointing to `thirdeye-antigravity-hook`.
+- `~/.gemini/config/plugins/thirdeye/skills/` — bundled thirdeye skills when installed during `thirdeye setup`.
+
+thirdeye reads `~/.gemini/config/config.json` read-only to warn you if the plugin has been disabled in Antigravity settings. Re-enable it in **Antigravity Settings -> Plugins** or run `agy plugin enable thirdeye`.
+
+## How capture works
+
+### Passive hooks only
+
+`thirdeye add --antigravity` registers `thirdeye-antigravity-hook` on five passive lifecycle events:
+
+- `SessionStart`
+- `PreInvocation`
+- `PostInvocation`
+- `Stop`
+- `PostToolUse` (matcher `*`)
+
+`PreToolUse` is intentionally omitted because Antigravity treats `PreToolUse` handlers as permission gates requiring an explicit decision (`allow`, `deny`, `ask`, or `force_ask`). Instead, `PostToolUse` and Antigravity's transcript logs give thirdeye complete tool arguments, timings, and results without ever interfering with tool execution.
+
+### Full transcript recovery
+
+Hook payloads carry `transcriptPath` pointing to Antigravity's compact `transcript.jsonl`, which truncates large outputs and JSON-encodes tool args. Whenever the sibling `transcript_full.jsonl` exists under `<appDataDir>/brain/<conversation-id>/.system_generated/logs/`, thirdeye reads `transcript_full.jsonl` instead and falls back cleanly to `transcript.jsonl` if needed.
+
+During turn assembly, thirdeye:
+
+- Strips Antigravity's `<USER_REQUEST>...</USER_REQUEST>` wrapper from user prompts.
+- Parses leading `Created At:` and `Completed At:` headers on `GENERIC` tool steps into accurate tool span timestamps (preferring millisecond-precision `PostToolUse` completion timestamps when transcript times are second-rounded).
+- Preserves multimodal URI parts (`media`) as OTel GenAI URI message parts.
+- Captures compaction and checkpoint steps (`CHECKPOINT`, `COMPACT`, `COMPACTION`).
+
+## Live mid-turn spans
+
+During long multi-tool turns, `PostToolUse` and `PostInvocation` emit completed `chat` and `tool` spans mid-turn using deterministic span IDs. A trailing tool-less final response waits until `Stop` so it carries the final turn end time. Committed call and tool IDs are tracked on an open-turn marker (`antigravity-open-turn.json`) so `Stop` links the live spans under `invoke_agent` without double-counting tokens.
+
+## Subagents and swarms
+
+When an Antigravity turn invokes `invoke_subagent` or `swarm`, thirdeye extracts the spawned child conversation UUIDs and writes `antigravity-parent.json` into each child session directory.
+
+- Sibling transcripts at `<brain_dir>/<child-id>/.system_generated/logs/transcript[_full].jsonl` are correlated up to depth 4.
+- Child sessions that already ran their own hooks or exported spans are deduplicated so neither parent nor child double-exports the same subtree.
+- Child turns export as nested `invoke_agent` spans under the dispatching `tool: invoke_subagent` or `tool: swarm` call.
+
+## Reasoning effort and accurate pricing
+
+Antigravity models often include a trailing reasoning-effort suffix such as `gemini-4-neon-high`, `gemini-4-hydrogen-xhigh`, `gemini-3.1-pro-low`, or `claude-opus-4-6-thinking-high`.
+
+thirdeye splits the effort level (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`) into `thirdeye.reasoning_effort` while keeping the base model ID clean (and preserving distinct pricing tiers such as `-fast`, `mistral-medium`, or `qwen3-max`). That allows client-side `genai-prices` lookup to compute accurate `operation.cost` on every `chat` span.
+
+## Permissions and MCP attribution
+
+Even without `PreToolUse`, thirdeye recovers permission signals from transcript steps:
+
+- `run_command` calls with `BypassSandbox: true` emit a `permission_request` span and set `antigravity.bypass_sandbox = true`.
+- Tool steps with `DENIED` or `REJECTED` status emit a denied `permission_request` span with `thirdeye.permission.decision = "denied"`.
+- `call_mcp_tool` invocations extract `thirdeye.tool.mcp_server` and `thirdeye.tool.mcp_tool` attributes automatically.
+
+## Bundled skills and Logfire MCP
+
+`thirdeye setup` installs the five bundled skills into `~/.gemini/config/plugins/thirdeye/skills/`. To install them manually into the plugin directory:
+
+```bash
+thirdeye skills add -p ~/.gemini/config/plugins/thirdeye/skills
+```
+
+To let Antigravity query exported Logfire traces directly, configure the Logfire MCP server in `~/.gemini/config/mcp_config.json` — see [Query Logfire with MCP](/docs/logfire-mcp#antigravity).
+
+## Verify and detach
+
+```bash
+thirdeye list --platform antigravity --tree
+thirdeye usage --platform antigravity
+thirdeye remove --antigravity
+```
+
+`remove --antigravity` cleanly removes `thirdeye`'s `hooks.json` entry (and the plugin directory if no other skills or files remain) while keeping captured traces under `~/.thirdeye/traces/antigravity/` intact.

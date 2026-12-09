@@ -17,7 +17,7 @@ export default function DocsLayout({
   return (
     <>
       <Nav />
-      <div className="max-w-7xl mx-auto flex min-h-screen">
+      <div className="max-w-[90rem] mx-auto flex min-h-screen">
         <Sidebar docs={docs} />
         <main className="flex-1 min-w-0">{children}</main>
       </div>

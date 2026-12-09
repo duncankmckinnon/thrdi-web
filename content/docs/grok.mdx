@@ -1,0 +1,76 @@
+---
+title: Grok Build
+description: Passive hooks, exact costUsdTicks pricing, multi-provider tracking, and bot VM tracing for the grok CLI.
+order: 6
+parent: tracing
+---
+
+thirdeye captures **Grok Build** (`xai-org/grok-build` / `grok` CLI) sessions locally, on persistent headless Linux VMs, and inside ephemeral Cloud Agent environments. This page covers local `grok` CLI tracing and pricing; see [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for bot VMs, `.grok/hooks/` project shims, and background Cloud watchers.
+
+## Install
+
+```bash
+# Register passive Grok Build CLI hooks (or run `thirdeye setup`)
+thirdeye add --grok
+
+# Optional: symlink bundled thirdeye skills into .grok/skills
+thirdeye skills add --grok
+```
+
+## Passive hook configuration
+
+`thirdeye add --grok` writes `$GROK_HOME/hooks/thirdeye.json` (defaulting to `~/.grok/hooks/thirdeye.json`) idempotently without disturbing unrelated hooks.
+
+It registers `thirdeye-grok-hook` on 13 passive lifecycle events:
+
+- `SessionStart`, `SessionEnd`
+- `UserPromptSubmit`
+- `PostToolUse`, `PostToolUseFailure`
+- `PermissionDenied`
+- `Stop`, `StopFailure`, `StopCancelled`
+- `SubagentStart`, `SubagentStop`
+- `PreCompact`, `PostCompact`
+
+`PreToolUse` is intentionally omitted so thirdeye never acts as a permission gate, and hook `stdout` remains completely empty.
+
+## Session correlation and live spans
+
+Grok Build stores session transcripts and metadata under `$GROK_HOME/sessions/<encoded-cwd>/<session-id>/` (`updates.jsonl`, `summary.json`, and `subagents/<id>/meta.json`). thirdeye correlates hook events with those files to reconstruct:
+
+- Complete turns (`Stop`, `StopFailure`, `StopCancelled`) and reasoning/text chunks.
+- **Live mid-turn spans**: `PostToolUse` and `PostToolUseFailure` stream completed `chat` and `tool` spans during a running turn using deterministic span IDs, with empty usage mid-turn so final `turn_completed` totals are never double-counted.
+- **Subagents**: `SubagentStart` / `SubagentStop` and `subagents/<id>/meta.json` reconstruct nested `invoke_agent` subtrees up to depth 4.
+- **Permissions**: `PermissionDenied` events emit `permission_request` spans with `thirdeye.permission.decision = "denied"`.
+
+## Exact USD cost & providers
+
+Grok Build records per-turn and per-model metrics on `turn_completed` updates inside `updates.jsonl`:
+
+- **Trusted exact cost**: `costUsdTicks` (denominated in `1e-10` USD ticks) is converted via `costUsdTicks / 1e10` and exported as both `operation.cost` and `thirdeye.cost_usd` whenever neither `usageIsIncomplete` nor `costIsPartial` is true.
+- **Token semantics**: `inputTokens` is already cache-inclusive (including `cachedReadTokens` and `cacheCreationTokens`), and `outputTokens` already includes `reasoningTokens`.
+- **Multi-provider inference**: Turns export under `gen_ai.agent.name = "grok-build[<model>]"`, inferring `gen_ai.provider.name` per model (`xai`, `anthropic`, `google`, or `openai`).
+
+## Persistent Linux bot VMs
+
+On headless Linux VMs running `grok` under a dedicated service account where browser OAuth is unavailable:
+
+```bash
+uv tool install thrdi
+thirdeye add --grok
+
+export THIRDEYE_LOGFIRE_TOKEN="<your-logfire-write-token>"
+export THIRDEYE_OTEL_SYNC=1
+```
+
+Setting `THIRDEYE_OTEL_SYNC=1` flushes spans synchronously before each hook exits so short-lived automation runs never drop spans. See [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for full VM and Cloud Agent setups.
+
+## Verify and detach
+
+```bash
+thirdeye list --platform grok --tree
+thirdeye grok status
+thirdeye usage --platform grok
+thirdeye remove --grok
+```
+
+`remove --grok` removes `thirdeye-grok-hook` from `$GROK_HOME/hooks/thirdeye.json` while keeping captured sessions under `~/.thirdeye/traces/grok/` intact.

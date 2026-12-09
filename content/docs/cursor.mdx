@@ -1,0 +1,65 @@
+---
+title: Cursor
+description: Local IDE and CLI hooks, deduplicated interaction streams, Task subagent trees, and Cloud Agent sync for Cursor.
+order: 3
+parent: tracing
+---
+
+thirdeye captures **Cursor** across the local Cursor IDE, the `cursor-agent` CLI, and remote **Cursor Cloud Agents** (via in-VM project hooks or an OS background REST/SSE watcher).
+
+## Install
+
+```bash
+thirdeye add --cursor
+```
+
+This writes `~/.cursor/hooks.json` idempotently for both Cursor IDE and `cursor-agent` CLI. Re-running `thirdeye add --cursor` upgrades older installs in place (adding `preToolUse` and `subagentStart` alongside existing hooks without duplicating entries).
+
+## Local hook coverage
+
+`thirdeye add --cursor` registers `thirdeye-cursor-hook` across 20 lifecycle events:
+
+- **Session & turn lifecycle**: `sessionStart`, `sessionEnd`, `beforeSubmitPrompt`, `afterAgentResponse`, `afterAgentThought`, `preCompact`, `stop`
+- **Dedicated tool callbacks**: `beforeShellExecution`, `afterShellExecution`, `beforeMCPExecution`, `afterMCPExecution`, `beforeReadFile`, `afterFileEdit`, `beforeTabFileRead`, `afterTabFileEdit`
+- **Generic & subagent hooks**: `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`
+
+Tools that already emit a complete dedicated pair (shell commands, file edits, tab reads/edits, MCP calls) skip duplicate generic `postToolUse` records so each action appears once.
+
+## Interaction stream & deduplication
+
+New Cursor turns stream live interaction, reasoning, and tool spans correlated by `generation_id`, then join cleanly under the turn's `invoke_agent` span when `stop` arrives:
+
+- **Complete payloads**: Interaction spans carry `thirdeye.interaction.payload`, tool spans carry `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result`, and `chat` spans carry cumulative `gen_ai.input.messages`.
+- **Reasoning deduplication**: When Cursor emits the same thought multiple times within a callback (varying only metadata like `model`, `speed`, or `fast`), thirdeye emits one `reasoning` span and records the duplicate sequence numbers in `thirdeye.interaction.duplicate_seqs`.
+
+## `Task` subagent trees (IDE & CLI)
+
+Dispatched `Task` subagents — including background, parallel, and nested children — export as `invoke_agent` spans nested directly under the dispatching `tool: Task` span:
+
+- **Cursor CLI**: Child tool calls attach automatically whenever hooks share the derived child generation ID.
+- **Cursor IDE**: Child conversations run in their own session under `~/.cursor/projects/*/agent-transcripts/<parent>/subagents/<child>.jsonl`. Because Cursor often skips `subagentStop` for backgrounded Tasks, thirdeye watches for `{"type": "turn_ended"}` in the child transcript and joins the child turn and its tools back under the parent `Task` span.
+
+## Cloud Agents and Admin API billing
+
+For remote Cursor Cloud Agents, thirdeye supports two additional capture modes documented in full in [Cloud Agents & Headless VMs](/docs/cloud-and-headless):
+
+- **In-VM project hooks**: `thirdeye cursor cloud init --with-environment` scaffolds fail-open `.cursor/hooks.json` + `.cursor/hooks/thirdeye_hook.sh` shims and `uv` installation in `.cursor/environment.json`.
+- **Background watcher & Admin billing**: `thirdeye cursor cloud enable` (or `thirdeye setup`) runs an OS background watcher for REST/SSE Cloud sync (`thirdeye cursor sync`, `watch`, `status`) plus automatic Team/Enterprise Admin API usage reconciliation (`thirdeye cursor sync-usage`, `cursor.billing.*`).
+
+## Bundled skills and Logfire MCP
+
+```bash
+thirdeye skills add   # -> .agents/skills/
+```
+
+To query exported traces from Cursor, add `.cursor/mcp.json` as shown in [Query Logfire with MCP](/docs/logfire-mcp#cursor).
+
+## Verify and detach
+
+```bash
+thirdeye list --platform cursor --tree
+thirdeye cursor status
+thirdeye remove --cursor
+```
+
+`remove --cursor` removes thirdeye's hooks from `~/.cursor/hooks.json` while keeping captured sessions under `~/.thirdeye/traces/cursor/` intact.

@@ -22,17 +22,24 @@ export function CtaFooter() {
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Sync to Logfire
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
-            Sign in from the browser and mirror completed agent turns to
-            Pydantic Logfire as structured traces. No key to paste.
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
+            Sign in from the browser or supply THIRDEYE_LOGFIRE_TOKEN in headless VMs to stream live mid-turn and completed spans, then query them with Logfire MCP.
           </p>
           <Command>thirdeye logfire enable</Command>
-          <Link
-            href="/docs/logfire"
-            className="mt-6 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
-          >
-            Set up Logfire
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/docs/logfire"
+              className="whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
+            >
+              Set up Logfire
+            </Link>
+            <Link
+              href="/docs/logfire-mcp"
+              className="whitespace-nowrap rounded-lg border border-brand-bg-tertiary px-4 py-3 text-sm font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
+            >
+              Logfire MCP
+            </Link>
+          </div>
         </div>
 
         {/* Card 2 — Pair with workbench */}
@@ -40,12 +47,13 @@ export function CtaFooter() {
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Pair with workbench
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
-            Dispatch parallel agents and watch the trail unfold.
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
+            Dispatch parallel agents across all six platforms and persist WB_* metadata as local tags and wb.* Logfire span attributes.
           </p>
+          <Command>thirdeye capture-env set &apos;WB_*&apos;</Command>
           <Link
             href="/docs/workbench"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:bg-brand-accent-secondary/10 hover:border-brand-accent-secondary"
+            className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:bg-brand-accent-secondary/10 hover:border-brand-accent-secondary"
           >
             Set up the integration
             <svg
@@ -71,15 +79,15 @@ export function CtaFooter() {
             Open Thirdeye UI
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
-            Explore sessions, evals, usage, and settings in a local browser.
+            Explore sessions across all six platforms, stream live SSE trees, dispatch batch evals, inspect usage charts, and manage settings locally.
           </p>
           <Command>thirdeye ui</Command>
-          <div className="mt-6 w-full overflow-x-auto rounded-xl [&>div]:!m-0 [&>div]:min-w-[720px]">
+          <div className="mt-6 w-full overflow-x-auto rounded-xl [&>div]:!m-0 [&>div]:min-w-[760px]">
             <UIPreview />
           </div>
           <Link
             href="/docs/ui"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:border-brand-accent-secondary hover:bg-brand-accent-secondary/10"
+            className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:border-brand-accent-secondary hover:bg-brand-accent-secondary/10"
           >
             Explore the UI
             <svg

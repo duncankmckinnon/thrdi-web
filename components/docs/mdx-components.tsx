@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { Mermaid } from "./mermaid";
 import { DiagramContainer } from "./diagram-container";
 import { UIPreview } from "./ui-preview";
+import { TrackedDownloadLink } from "@/components/shared/tracked-link";
 
 function slugify(text: string): string {
   return text
@@ -16,7 +17,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     return (
       <h1
         id={id}
-        className="text-3xl font-bold text-brand-text-primary mt-8 mb-4"
+        className="text-3xl font-bold tracking-tight text-brand-text-primary mt-10 mb-4 text-balance scroll-mt-24"
         {...props}
       />
     );
@@ -26,7 +27,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     return (
       <h2
         id={id}
-        className="text-2xl font-bold text-brand-text-primary mt-8 mb-3"
+        className="text-2xl font-bold tracking-tight text-brand-text-primary mt-10 mb-4 text-balance scroll-mt-24"
         {...props}
       />
     );
@@ -36,7 +37,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     return (
       <h3
         id={id}
-        className="text-xl font-semibold text-brand-text-primary mt-6 mb-2"
+        className="text-xl font-semibold tracking-tight text-brand-text-primary mt-7 mb-2.5 text-balance scroll-mt-24"
         {...props}
       />
     );
@@ -86,23 +87,27 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     />
   ),
   table: (props: ComponentPropsWithoutRef<"table">) => (
-    <div className="overflow-x-auto mb-4">
-      <table className="w-full text-sm text-brand-text-secondary border border-brand-bg-tertiary rounded-lg" {...props} />
+    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary/30">
+      <table className="w-full border-collapse text-left text-sm leading-relaxed text-brand-text-secondary" {...props} />
     </div>
   ),
   thead: (props: ComponentPropsWithoutRef<"thead">) => (
-    <thead className="border-b border-brand-bg-tertiary text-brand-text-primary" {...props} />
+    <thead className="border-b border-brand-bg-tertiary bg-brand-bg-secondary/80 text-xs uppercase tracking-wider text-brand-text-muted" {...props} />
   ),
   th: (props: ComponentPropsWithoutRef<"th">) => (
-    <th className="px-4 py-2 text-left font-semibold" {...props} />
+    <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-brand-text-primary" {...props} />
   ),
   td: (props: ComponentPropsWithoutRef<"td">) => (
-    <td className="px-4 py-2 border-b border-brand-bg-tertiary/50" {...props} />
+    <td
+      className="px-4 py-3 align-top text-brand-text-secondary first:whitespace-nowrap first:font-medium first:text-brand-text-primary [&_code]:whitespace-nowrap [&_code]:rounded [&_code]:bg-brand-bg-tertiary [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-brand-text-primary [&_a]:text-brand-accent-primary [&_a]:hover:underline [&_strong]:font-semibold [&_strong]:text-brand-text-primary"
+      {...props}
+    />
   ),
   tr: (props: ComponentPropsWithoutRef<"tr">) => (
-    <tr className="hover:bg-brand-bg-secondary/50" {...props} />
+    <tr className="border-b border-brand-bg-tertiary/60 last:border-b-0 transition-colors hover:bg-brand-bg-secondary/50" {...props} />
   ),
   Mermaid,
   DiagramContainer,
   UIPreview,
+  TrackedDownloadLink,
 };
