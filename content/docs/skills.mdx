@@ -4,22 +4,27 @@ description: Let your agents inspect, search, and evaluate their own history.
 order: 8
 ---
 
-<a href="/downloads/thirdeye-skills.zip" download className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg no-underline hover:brightness-110 transition-all mb-8">
+<TrackedDownloadLink
+  href="/downloads/thirdeye-skills.zip"
+  eventName="skills_zip_downloaded"
+  eventProps={{ source: "docs_skills" }}
+  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-lg no-underline hover:brightness-110 transition-all mb-8"
+>
   Download All Skills
-</a>
+</TrackedDownloadLink>
 
-thirdeye ships five Claude-Code-format skills so the agents you trace can also *use* their history. Installed once into a repo, they're discoverable by Claude Code, Cursor, Copilot, and any other client that reads the `.agents/skills/` or `.claude/skills/` conventions.
+thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Google Antigravity, Grok Build, and any client that reads `.agents/skills/`.
 
 ## The bundled skills
 
 ### `use-thirdeye`
 
-Basic CLI fluency. Teaches an agent to:
+Basic CLI fluency and platform setup. Teaches an agent to:
 
-- Enable tracing for a platform (`thirdeye add`).
+- Enable tracing for local platforms (`thirdeye add`), Copilot archive sync (`thirdeye copilot`), Grok Build, and Cloud Agents (`thirdeye grok cloud init` / `enable`).
 - Search and retrieve sessions (`thirdeye list`, `thirdeye events`, `thirdeye event`, `thirdeye tail`, `thirdeye search`).
 - Debug failed tool calls by filtering events and reading payloads.
-- Read per-turn token usage from `thirdeye usage`.
+- Read per-turn token usage from `thirdeye usage` and `thirdeye stats`.
 - Tag and curate events (`thirdeye tag`, `thirdeye tags`).
 
 Reach for this skill when you want your agent to introspect a past session — yours or its own — to debug, summarize, or follow up on prior work.
@@ -50,25 +55,24 @@ Use this when asked to reduce agent costs, improve results, or suggest new skill
 
 ### `thirdeye-logfire`
 
-Setup and diagnostics for the optional [Logfire export](/docs/logfire). Teaches an agent to:
+Setup and diagnostics for live [Logfire export](/docs/logfire) and Logfire MCP access across Claude Code, Codex, Cursor, Antigravity, and Grok Build (including Cursor Cloud and headless bot VMs). Teaches an agent to:
 
 - Check export health with `thirdeye logfire status`.
-- Reinstall thirdeye if Logfire dependencies are missing, and enable export with a project write token.
-- Connect the Logfire MCP server for querying exported traces.
-- Troubleshoot missing spans and disable export cleanly.
+- Enable export with browser OAuth or `THIRDEYE_LOGFIRE_TOKEN` + `THIRDEYE_OTEL_SYNC=1`.
+- Connect the hosted Logfire MCP server for querying exported traces.
+- Troubleshoot missing spans in `<thirdeye_home>/logs/usage-errors.jsonl` and disable export cleanly.
 
-It handles thirdeye's own export path only — it won't instrument an unrelated application with the Logfire SDK.
+It handles thirdeye's own export path only — it will not instrument an unrelated application with the Logfire SDK.
 
 ### `thirdeye-filter`
 
-A directive used by the browser UI's [Ask panel](/docs/ui#ask-panel-agentic-filters) to translate natural-language queries ("long-lasting claude runs this week") into the structured filter JSON the UI applies to your sessions or search view. Installed automatically with the other skills; not normally invoked directly by you or your agents.
+A directive used by the browser UI's [Ask panel](/docs/ui#ask-panel-agentic-filters) to translate natural-language queries ("long-lasting antigravity runs this week") into the structured filter JSON the UI applies to your sessions or search view. Installed automatically with the other skills; not normally invoked directly by you or your agents.
 
 ## Installing Skills from the Download
 
-If you don't have thirdeye installed yet, you can bootstrap the process by downloading the skills and placing them manually.
+If you do not have thirdeye installed yet, you can bootstrap the process by downloading the skills zip and placing them manually:
 
-1. **Download** the skills zip using the button above
-
+1. **Download** the skills zip using the button above.
 2. **Unzip** into your project's `.agents/skills/` directory:
 
 ```bash
@@ -78,7 +82,7 @@ unzip thirdeye-skills.zip -d .agents/skills/
 
 This creates:
 
-```
+```text
 .agents/skills/
 ├── use-thirdeye/
 │   ├── SKILL.md
@@ -96,102 +100,64 @@ This creates:
     └── SKILL.md
 ```
 
-3. **For Claude Code users**, also copy to `.claude/skills/`:
+Or unzip into a client-specific folder such as `~/.claude/skills/`, `.grok/skills/`, or `~/.gemini/config/plugins/thirdeye/skills/`.
 
-```bash
-mkdir -p .claude/skills
-cp -r .agents/skills/* .claude/skills/
-```
-
-### Unzipping anywhere
-
-The zip has no fixed home — it expands to one directory per skill, so any folder your client scans for skills is a valid destination. Unzip it user-level to get the skills in every repo at once:
-
-```bash
-mkdir -p ~/.claude/skills
-unzip thirdeye-skills.zip -d ~/.claude/skills/
-```
-
-Or pick a subset by unzipping only the paths you want:
-
-```bash
-unzip thirdeye-skills.zip 'use-thirdeye/*' 'thirdeye-evals/*' -d .agents/skills/
-```
-
-Copies from the zip are frozen at download time — they won't refresh when you upgrade thirdeye. Once thirdeye is installed, prefer [`thirdeye skills add`](#installing-into-a-repo), which symlinks instead so the content tracks your installed version.
+Copies from the zip are frozen at download time — they will not refresh when you upgrade thirdeye. Once thirdeye is installed, prefer [`thirdeye skills add`](#installing-into-a-repo), which symlinks instead so the content tracks your installed version.
 
 ## Installing into a repo
 
 ```bash
 thirdeye skills list                              # show bundled skill names
-thirdeye skills add                               # all skills → .agents/skills/
-thirdeye skills add --claude                      # → .claude/skills/
-thirdeye skills add --codex                       # → .codex/skills/
-thirdeye skills add --claude --codex              # both at once
+thirdeye skills add                               # all skills -> .agents/skills/
+thirdeye skills add --claude                      # -> .claude/skills/
+thirdeye skills add --codex                       # -> .codex/skills/
+thirdeye skills add --grok                        # -> .grok/skills/
+thirdeye skills add --claude --codex --grok       # combine multiple targets
 thirdeye skills add --only thirdeye-review        # just one
 thirdeye skills add --force                       # replace existing entries
 ```
 
-With no target flag, `thirdeye skills add` writes into `.agents/skills/` for cross-client discoverability. `--claude` and `--codex` select the client-specific conventions instead, and they can be combined to install into both in a single run.
+With no target flag, `thirdeye skills add` writes into `.agents/skills/` for cross-client discoverability. `--claude`, `--codex`, and `--grok` select the client-specific conventions instead and may be combined in a single run.
 
 | Flag | Effect |
 |---|---|
-| `-p`, `--path <dir>` | Install into one custom skills folder (see [below](#installing-anywhere)). Cannot be combined with `--claude` or `--codex`. |
+| `-p`, `--path <dir>` | Install into one custom skills folder (see [below](#installing-anywhere)). Cannot be combined with `--claude`, `--codex`, or `--grok`. |
 | `--claude` | Install into `.claude/skills`. |
 | `--codex` | Install into `.codex/skills`. |
+| `--grok` | Install into `.grok/skills`. |
 | `--only <name>` | Install only the named skill. Repeatable; defaults to all bundled skills. |
 | `--force` | Replace an existing entry at the destination. |
 
 ## Installing anywhere
 
-`-p/--path` takes any directory — relative or absolute, inside the repo or outside it — and installs each skill as `<dir>/<skill-name>`. Parent directories are created for you.
+`-p/--path` takes any directory — relative or absolute, inside the repo or outside it — and installs each skill as `<dir>/<skill-name>`. Parent directories are created for you:
 
 ```bash
-thirdeye skills add -p ~/.claude/skills           # user-level, every repo
-thirdeye skills add -p ~/.codex/skills            # user-level, Codex
-thirdeye skills add -p /srv/shared/agent-skills   # a shared location
-thirdeye skills add -p ../sibling-repo/.agents/skills
+thirdeye skills add -p ~/.claude/skills                               # user-level Claude Code
+thirdeye skills add -p ~/.codex/skills                                # user-level Codex
+thirdeye skills add -p ~/.gemini/config/plugins/thirdeye/skills       # Antigravity plugin
+thirdeye skills add -p /srv/shared/agent-skills                       # shared directory
 ```
 
-Installing to a user-level path makes the skills available in **every** project without a per-repo install, which is usually what you want if you use thirdeye across many repos:
-
-```bash
-thirdeye skills add -p ~/.claude/skills --force
-```
-
-`-p/--path` accepts a single folder and can't be combined with `--claude`/`--codex` — run it once per destination if you need several:
-
-```bash
-thirdeye skills add -p ~/.claude/skills
-thirdeye skills add -p ~/.codex/skills
-```
-
-It composes with the other flags as expected:
-
-```bash
-thirdeye skills add -p ~/.claude/skills --only use-thirdeye --only thirdeye-evals
-```
+During interactive [`thirdeye setup`](/docs/getting-started#interactive-setup), Antigravity's plugin skills directory (`~/.gemini/config/plugins/thirdeye/skills`) is offered automatically when Antigravity tracing is enabled.
 
 ## Symlinks, not copies
 
-Skills install as **symlinks** pointing at the bundled skill content inside the installed thirdeye package. So when you upgrade thirdeye (`brew upgrade thirdeye` or `pipx upgrade thrdi`), the skill content refreshes automatically in every repo that has them installed — no per-repo reinstall required.
+Skills install as **symlinks** pointing at the bundled skill content inside the installed thirdeye package. So when you upgrade thirdeye (`brew upgrade thirdeye`, `uv tool upgrade thrdi`, or `pipx upgrade thrdi`), the skill content refreshes automatically in every repo and plugin that has them installed — no per-repo reinstall required.
 
-If you want a frozen copy that won't move with thirdeye upgrades, install once and then replace the symlink with `cp -RL`.
+If you want a frozen copy that will not move with thirdeye upgrades, install once and then replace the symlink with `cp -RL`.
 
-**On Windows**, creating a symlink requires Developer Mode or administrator rights. Without either, `thirdeye skills add` falls back to copying the skill directory instead. A copied skill doesn't track an upgrade the way a symlink does — after `pipx upgrade thrdi` (or `uv tool upgrade thrdi`), rerun `thirdeye skills add --force` to refresh the copies.
+**On Windows**, creating a symlink requires Developer Mode or administrator rights. Without either, `thirdeye skills add` falls back to copying the skill directory instead. After upgrading thirdeye on Windows without symlink support, rerun `thirdeye skills add --force` to refresh the copies.
 
 ## Using a skill
 
-### Claude Code
-
-After install, Claude Code picks up skills under `.agents/skills/` and `.claude/skills/` automatically. Mention the skill by name in your prompt — for example, "use the `use-thirdeye` skill to find sessions that touched `auth.py` last week" — and Claude will load the skill instructions.
-
-### Cursor / Codex / Copilot / Gemini
-
-Any client that reads the `.agents/skills/` convention will discover the same files. For clients that don't, point them at the `SKILL.md` directly — the file is plain markdown and the rest of the skill (the `references/` directory) is just supplementary content the agent reads when needed.
+- **Claude Code**: Picks up skills under `.agents/skills/` and `.claude/skills/` automatically. Mention the skill by name — e.g. `"use the use-thirdeye skill to find sessions that touched auth.py last week"`.
+- **Google Antigravity**: Discovers skills inside `~/.gemini/config/plugins/thirdeye/skills/` (when installed via `thirdeye setup` or `-p`) as well as workspace `.agents/skills/`.
+- **Grok Build**: Reads `.grok/skills/` (from `thirdeye skills add --grok`) and `.agents/skills/`.
+- **Codex / Cursor / Copilot**: Discover `.agents/skills/` (or `.codex/skills/` for Codex).
 
 ## Tips
 
-- **Install them all together** unless you specifically want a subset — agents tend to chain "find a problem" → "grade the problem" → "review the cohort" naturally once the surfaces are on hand.
-- **Re-run `thirdeye skills add`** if you've moved or renamed your skills directory; it's idempotent and `--force` will replace stale entries.
-- **Audit what the skill does.** Skills are markdown — read them. They're at `.agents/skills/use-thirdeye/SKILL.md` (or wherever you installed them) and link out to the reference files for each workflow.
+- **Install them all together** unless you specifically want a subset — agents tend to chain "find a problem" -&gt; "grade the problem" -&gt; "review the cohort" naturally once the surfaces are on hand.
+- **Re-run `thirdeye skills add`** if you have moved or renamed your skills directory; it is idempotent and `--force` replaces stale entries.
+- **Audit what the skill does.** Skills are plain markdown — read `SKILL.md` and `references/` in your skills folder at any time.

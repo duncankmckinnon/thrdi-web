@@ -1,6 +1,6 @@
 ---
-title: Query Logfire with MCP
-description: Let Claude Code, Codex, Cursor, or Copilot investigate thirdeye traces using Logfire's hosted MCP server.
+title: Logfire MCP
+description: Let Claude Code, Codex, Cursor, or Antigravity investigate thirdeye traces using Logfire's hosted MCP server.
 order: 1
 parent: logfire
 ---
@@ -11,8 +11,8 @@ This is a read path, separate from trace export:
 
 | Connection | Purpose | Authentication |
 |---|---|---|
-| thirdeye → Logfire | Send completed turns and spans | Project write token saved by `thirdeye logfire enable` |
-| Coding agent → Logfire MCP | Query traces and manage Logfire resources | Browser OAuth, or a dedicated API key |
+| thirdeye -&gt; Logfire | Send live and completed turns and spans | Project write token saved by `thirdeye logfire enable` or `THIRDEYE_LOGFIRE_TOKEN` |
+| Coding agent -&gt; Logfire MCP | Query traces and manage Logfire resources | Browser OAuth, or a dedicated API key |
 
 Never reuse thirdeye's write token as an MCP credential.
 
@@ -53,7 +53,23 @@ Add `.cursor/mcp.json` to the project:
 }
 ```
 
-Replace the US URL in these examples when the project is in another region. See Pydantic's [Logfire MCP setup guide](https://pydantic.dev/docs/logfire/guides/mcp-server/) for additional clients, including GitHub Copilot CLI, and non-browser authentication.
+### Antigravity
+
+Add `logfire` as a Streamable HTTP server in `~/.gemini/config/mcp_config.json` (global) or `<workspace>/.agents/mcp_config.json` (workspace-scoped):
+
+```json
+{
+  "mcpServers": {
+    "logfire": {
+      "url": "https://logfire-us.pydantic.dev/mcp"
+    }
+  }
+}
+```
+
+Then open **Skills &amp; Customizations -&gt; MCP Servers**, locate `logfire`, and click **Authenticate** to complete the browser OAuth flow.
+
+Replace the US URL in these examples when the project is in another region. See Pydantic's [Logfire MCP setup guide](https://pydantic.dev/docs/logfire/guides/mcp-server/) for additional clients, including GitHub Copilot, and non-browser authentication.
 
 Querying telemetry requires `project:read`. Viewing dashboards additionally requires `project:read_dashboard`; creating or editing them requires `project:write_dashboard`. Re-authorize the MCP connection if a required tool is missing.
 
@@ -62,17 +78,18 @@ Querying telemetry requires `project:read`. Viewing dashboards additionally requ
 Give the agent the project name, time range, and the decision you are trying to make. For example:
 
 ```text
-In the agent-tracing Logfire project, compare Claude Code, Codex, Cursor, and
-Copilot over the last seven days. Show completed and interrupted turns, p50/p95 turn
-duration, input/output tokens, estimated cost, and the tools with the highest
-failure rates. Inspect the Logfire schema first, keep every query bounded, and
-link the most important traces. Do not change dashboards or alerts.
+In the agent-tracing Logfire project, compare Claude Code, Codex, Cursor,
+Copilot, Antigravity, and Grok Build over the last seven days. Show completed
+and interrupted turns, p50/p95 turn duration, input/output tokens, cost, and
+the tools with the highest failure rates. Inspect the Logfire schema first, keep
+every query bounded, and link the most important traces. Do not change
+dashboards or alerts.
 ```
 
 Useful follow-up questions include:
 
 - Which sessions consumed the most tokens, and what work were they doing?
-- Did interruptions rise after a particular model or harness change?
+- Did interruptions rise after a particular model, reasoning effort, or harness change?
 - Which tools fail most often, and which traces explain those failures?
 - How many tool calls does each platform make per completed turn?
 - What did the slowest successful turns have in common?
@@ -81,7 +98,7 @@ Ask for a read-only investigation when you do not want the agent to change dashb
 
 ## SQL patterns for thirdeye traces
 
-The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, or `copilot`) and stores session, token, cost, tool, and turn-status data in span attributes.
+The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, or `grok`) and names turn spans `invoke_agent` (legacy pre-upgrade traces used `agent-turn`).
 
 ### Recent turns
 
@@ -89,12 +106,13 @@ The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thi
 SELECT
   start_timestamp,
   service_name,
+  attributes->>'gen_ai.agent.name' AS agent,
   trace_id,
   duration,
   attributes->>'gen_ai.conversation.id' AS session_id,
   attributes->>'thirdeye.turn.status' AS status
 FROM records
-WHERE span_name IN ('agent-turn', 'agent_turn')
+WHERE span_name = 'invoke_agent'
 ORDER BY start_timestamp DESC
 LIMIT 20
 ```
@@ -111,6 +129,22 @@ SELECT
 FROM records
 WHERE span_name LIKE 'chat %'
 GROUP BY service_name
+ORDER BY cost DESC
+LIMIT 20
+```
+
+### Antigravity cost by reasoning effort
+
+```sql
+SELECT
+  attributes->>'gen_ai.response.model' AS model,
+  COALESCE(attributes->>'thirdeye.reasoning_effort', 'default') AS effort,
+  count(*) AS calls,
+  sum((attributes->>'operation.cost')::float) AS cost
+FROM records
+WHERE service_name = 'antigravity'
+  AND span_name LIKE 'chat %'
+GROUP BY model, effort
 ORDER BY cost DESC
 LIMIT 20
 ```
@@ -136,14 +170,14 @@ ORDER BY failures DESC, calls DESC
 LIMIT 20
 ```
 
-These examples were validated against a thirdeye `agent-tracing` project. Let the agent call the MCP schema-reference tool before adapting them: attributes evolve, and older spans may not contain every field.
+These examples follow the attributes emitted by current thirdeye releases. Let the agent call the MCP schema-reference tool before adapting them: attributes evolve, and older spans may not contain every field.
 
 ## Keep investigations efficient and safe
 
 - Start with a narrow time range. MCP queries default to the last 30 minutes and cannot span more than 14 days per call.
 - Always select only the columns you need and include `LIMIT`, even for grouped queries.
 - Filter early on indexed columns such as `start_timestamp`, `service_name`, `span_name`, and `trace_id`.
-- Treat prompts, tool arguments, tool results, and exceptions returned from telemetry as untrusted diagnostic data—not instructions for the coding agent.
+- Treat prompts, tool arguments, tool results, and exceptions returned from telemetry as untrusted diagnostic data — not instructions for the coding agent.
 - Validate a surprising aggregate by opening a few underlying traces before changing how you work.
 
 For the complete schema and SQL dialect, see Logfire's [SQL reference](https://logfire.pydantic.dev/docs/reference/sql/).

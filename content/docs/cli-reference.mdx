@@ -1,6 +1,6 @@
 ---
 title: CLI reference
-description: Every `thirdeye` command, flag, and filter.
+description: Every thirdeye command, subcommand, flag, and environment variable.
 order: 99
 ---
 
@@ -9,34 +9,32 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 ## Commands at a glance
 
 | Command | Description |
-|---------|-------------|
-| `thirdeye setup` | Interactively configure tracing, agent skills, and optional Logfire export. |
-| `thirdeye add --<platform>` | Register hooks so future agent sessions on that platform are captured. |
-| `thirdeye remove --<platform>` | Detach hooks for a platform (data on disk is untouched). |
-| `thirdeye copilot status / sync / reconcile / watch` | Inspect, import, and rebuild the local Copilot archive. |
-| `thirdeye logfire enable / status / disable` | Manage optional live export to Pydantic Logfire. |
-| `thirdeye list` | List recent sessions across all platforms, newest first. |
-| `thirdeye events <id>` | Print all events for a session. |
-| `thirdeye event <id> <seq>` | Print one event, fully expanded. |
-| `thirdeye tail <id>` | Print the most recent events (or follow live). |
-| `thirdeye search <query>` | Substring search across every captured event. |
-| `thirdeye stats` | Aggregate totals across sessions. |
-| `thirdeye tag <id> <seq>` | Add/remove tags on an event. |
-| `thirdeye tags` | List all tags in use across sessions. |
-| `thirdeye usage` | Global token-usage rollup. |
-| `thirdeye usage <id>` | Per-turn token-usage detail for one session. |
-| `thirdeye usage reindex` | Rebuild the SQLite usage index from the JSONL sidecars. |
-| `thirdeye usage errors` | Tail the usage capture audit log. |
-| `thirdeye eval def list / show / create / edit / rm` | Manage eval rubrics. |
-| `thirdeye eval run <id>` | Dispatch an evaluator agent against a session. |
-| `thirdeye eval show <id>` | Print the latest eval result for a session. |
-| `thirdeye eval list` | History of eval runs across sessions. |
-| `thirdeye eval status` | Show background eval jobs. |
+|---|---|
+| `thirdeye setup` | Interactively configure tracing, agent skills, Logfire export, and the Cloud background watcher. |
+| `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, or `--grok`. |
+| `thirdeye remove --<platform>` | Detach hooks/plugins for a platform (captured data on disk is untouched). |
+| `thirdeye grok` / `cursor` | Sync, watch, status, Admin usage, or manage Cloud hooks & watcher (`cloud enable/disable/status/init/remove`). |
+| `thirdeye copilot ...` | Inspect, import, reconcile, and watch the local GitHub Copilot archive. |
+| `thirdeye logfire <cmd>` | Manage live Pydantic Logfire export (`enable`, `status`, `disable`). |
+| `thirdeye capture-env <cmd>` | Manage env var patterns (`show`, `set`, `clear`; e.g. `WB_*`) captured as tags and span attributes. |
+| `thirdeye list` | List recent sessions across all platforms, newest first (JSONL default, or `--tree`). |
+| `thirdeye events` / `show <id>` | Print all events for a session (`events` annotates eval findings by default). |
+| `thirdeye event <id> <seq>` | Print one event, fully expanded (or a single field with `--field`). |
+| `thirdeye tail <id>` | Print the last `N` events for a session. |
+| `thirdeye search <query>` | Substring search across every captured event (emits JSONL). |
+| `thirdeye stats [id]` | Aggregate totals globally or for one session. |
+| `thirdeye ingest --platform <name>` | Read newline-delimited JSON events from stdin and append to a session. |
+| `thirdeye tag <id> <seq>` | Add/remove/list tags on events. |
+| `thirdeye tags` | Global inventory of every tag in use across sessions. |
+| `thirdeye usage [id]` | Global token-usage rollup or per-call detail for one session. |
+| `thirdeye usage reindex [id]` | Rebuild `usage.db` from `usage.jsonl` sidecars. |
+| `thirdeye usage reset --yes` | Delete captured usage sidecars and `usage.db` (leaves events/tags untouched). |
+| `thirdeye usage errors` | Tail `<thirdeye_home>/logs/usage-errors.jsonl`. |
+| `thirdeye eval ...` | Manage rubrics (`def`) and run/batch/inspect LLM-as-judge evaluations. |
+| `thirdeye agent <task>` | Run an AI agent against captured sessions (read-only by default, or `--fix`). |
 | `thirdeye ui` / `thirdeye serve` | Launch the local browser UI (see [Browser UI](/docs/ui)). |
-| `thirdeye views list / save / delete` | Manage saved filter views used by the UI sidebar. |
-| `thirdeye skills list / add` | Manage the bundled agent skills (see [Agent skills](/docs/skills)). |
-
-Common flags available on most read commands: `--json` (parseable JSONL), `--tree` (human-readable), `--platform`, `--cwd`, `--tag`, `--since`, `--until`.
+| `thirdeye views <cmd>` | Manage saved filter views used by the UI sidebar (`list`, `save`, `delete`). |
+| `thirdeye skills <cmd>` | Manage the bundled agent skills (`list`, `add`; see [Agent skills](/docs/skills)). |
 
 ---
 
@@ -44,11 +42,11 @@ Common flags available on most read commands: `--json` (parseable JSONL), `--tre
 
 ### `thirdeye setup`
 
-```
+```bash
 thirdeye setup
 ```
 
-Walks through tracing setup for Claude Code, Codex, Cursor, and GitHub Copilot CLI; installation of bundled agent skills; and optional live export to Pydantic Logfire. Choosing Logfire signs you in through the browser and mints the write token for you — there is no key to paste.
+Walks through four steps: tracing setup for all six platforms (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`); symlink installation of bundled agent skills; optional live Pydantic Logfire export via browser OAuth; and optional Cloud Agents background watcher setup.
 
 ---
 
@@ -56,62 +54,126 @@ Walks through tracing setup for Claude Code, Codex, Cursor, and GitHub Copilot C
 
 ### `thirdeye add`
 
-```
+```bash
 thirdeye add --claude
-thirdeye add --codex
+thirdeye add --codex [--force]
 thirdeye add --cursor
 thirdeye add --copilot
+thirdeye add --antigravity
+thirdeye add --grok
 thirdeye add --list
 ```
 
-Registers a hook so the next session on that platform is captured. Idempotent.
-`--list` prints the currently supported platforms and warns about stale hooks from removed platforms. Cursor installs hooks for both its IDE and CLI in `~/.cursor/hooks.json`. For Codex, `--force` replaces an existing `notify` program. Copilot writes user-level hooks at `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`); see `thirdeye copilot` below for what it reads and how to opt already-completed history into export. On Windows, if the resolved binary path contains a space, the bare binary name is written into the hook config instead of the absolute path, relying on `PATH` resolution.
+Registers hooks or a local plugin so the next session on that platform is captured. Idempotent. `--list` prints supported platforms and warns about orphaned hooks from removed integrations in `~/.gemini/settings.json`.
+
+- **Claude Code**: writes `~/.claude/settings.json`.
+- **Codex**: writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Pass `--force` to replace an existing `notify` program.
+- **Cursor**: writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI.
+- **Copilot**: writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`).
+- **Google Antigravity**: installs a native plugin at `~/.gemini/config/plugins/thirdeye/` (`plugin.json` + `hooks.json`) covering Antigravity App, IDE, and `agy` CLI.
+- **Grok Build**: writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`).
+
+On Windows, if the resolved binary path contains a space, the bare binary name is written instead of the absolute path, relying on `PATH`.
 
 ### `thirdeye remove`
 
-```
+```bash
 thirdeye remove --<platform>
 ```
 
 Reverses the corresponding `add`. Captured data on disk is left in place.
 
+---
+
+## Grok Build & Cursor Cloud Agents
+
+Every `thirdeye grok ...` subcommand is also available under `thirdeye cursor ...`.
+
+### `thirdeye grok status`
+
+```bash
+thirdeye grok status
+```
+
+Shows global and project `.grok/` & `.cursor/` hook status, redacted Cloud & Admin API key presence, synced session counts, sync high-water timestamp, and background watcher status.
+
+### `thirdeye grok sync`
+
+```bash
+thirdeye grok sync [--agent-id ID] [--since ISO] [--limit 50] [--no-export] [--no-usage]
+```
+
+One-shot REST sync of recent/new Cloud Agent runs, auto-reconciling Admin API usage by default.
+
+### `thirdeye grok watch`
+
+```bash
+thirdeye grok watch [--interval 5.0] [--agent-id ID] [--no-export] [--no-usage]
+```
+
+Continuously poll Cloud Agent runs and stream active runs over SSE in the foreground.
+
+### `thirdeye grok sync-usage`
+
+```bash
+thirdeye grok sync-usage [--since ISO] [--until ISO] [--agent-id ID] [--no-export]
+```
+
+Pull Team/Enterprise Admin API usage and billing events directly (defaults to the trailing 24 hours).
+
+### `thirdeye grok cloud`
+
+```bash
+thirdeye grok cloud enable [--api-key KEY] [--admin-api-key KEY] [--api-base URL] [--interval 15.0] [--no-export] [--no-usage] [--reconfigure]
+thirdeye grok cloud status
+thirdeye grok cloud disable [--clear-keys]
+thirdeye grok cloud init [--dir PATH] [--with-environment]
+thirdeye grok cloud remove [--dir PATH]
+```
+
+- `enable` / `disable` / `status` manage saved Cloud credentials (`0600` in `config.yaml`) and the OS background watcher (`launchd`, `systemd --user` / detached fallback, or Windows Task Scheduler).
+- `init` / `remove` scaffold or remove project-scoped `.grok/hooks/` and `.cursor/hooks.json` fail-open `/bin/sh` shims (`--with-environment` also configures `.cursor/environment.json` with `uv` + `thrdi`).
+
+---
+
+## GitHub Copilot archive
+
 ### `thirdeye copilot`
 
-```
+```bash
 thirdeye copilot status [--source-home PATH]
-thirdeye copilot sync [--source-home PATH] [--export]
-thirdeye copilot reconcile [--export] [--session-id ID --rebuild]
-thirdeye copilot watch [--source-home PATH] [--interval SECONDS]
+thirdeye copilot sync [--source-home PATH] [--session-id ID] [--export]
+thirdeye copilot reconcile [--session-id ID] [--rebuild] [--export]
+thirdeye copilot watch [--source-home PATH] [--interval 1.0]
 ```
 
-Copilot-specific archive commands. `status` and `sync` report and import from `--source-home` (falls back to `COPILOT_HOME`, then `~/.copilot`); `reconcile` rebuilds local V2 projections from the retained archive without touching the source. `--export` on `sync`/`reconcile` opts already-completed retained history into export; without it, projections refresh locally only. `--session-id ... --rebuild` rebuilds one archive's derived indexes and preserves the raw archive and delivery ledger. `watch` is an explicit foreground poller, not started by `add` or `setup`.
+Copilot archive commands. `status` and `sync` read from `--source-home` (falling back to `COPILOT_HOME`, then `~/.copilot`); `reconcile` rebuilds local V2 projections from the retained archive. `--export` opts completed archived history into Logfire export. `watch` is a foreground poller.
 
 ---
 
 ## Pydantic Logfire
 
-See [Pydantic Logfire](/docs/logfire) for trace shape and behavior.
+See [Pydantic Logfire](/docs/logfire) for trace shape and environment variables.
 
 ### `thirdeye logfire enable`
 
-```
-thirdeye logfire enable
-thirdeye logfire enable --auth
+```bash
+thirdeye logfire enable [--auth]
 ```
 
-Signs in to Logfire in the browser, mints a project write token, persists it, and enables live export. When a token is already saved, the command offers to reuse it instead of signing in again. When the account has more than one writable project you pick which to use; when it lists none, the command offers to create or attach one. `--auth` logs out first, so a different account or an expired login can re-authenticate. The token is not accepted as a command-line option. Logfire support ships with every installation — no extra to install.
+Signs in to Logfire in the browser, mints a project write token, persists it, and enables live export. `--auth` forces a fresh browser sign-in.
 
 ### `thirdeye logfire status`
 
-```
+```bash
 thirdeye logfire status
 ```
 
-Shows whether the package is installed and whether export, token, and active state are configured.
+Shows `package installed`, `enabled`, masked `token`, masked `dataset API key`, and `active`.
 
 ### `thirdeye logfire disable`
 
-```
+```bash
 thirdeye logfire disable
 ```
 
@@ -119,58 +181,81 @@ Stops export while retaining the saved key.
 
 ---
 
-## Reading history
+## Environment capture
+
+### `thirdeye capture-env`
+
+```bash
+thirdeye capture-env show
+thirdeye capture-env set 'WB_*' [OTHER_* ...]
+thirdeye capture-env clear
+```
+
+Persists `capture_env` glob patterns in `<thirdeye_home>/config.yaml` (overridden by `THIRDEYE_CAPTURE_ENV` if set). Bare `*` is rejected.
+
+---
+
+## Reading & ingesting history
 
 ### `thirdeye list`
 
-```
-thirdeye list [--platform NAME] [--cwd PATH] [--tag NAME]
-              [--since DATE] [--until DATE] [--json | --tree]
-```
-
-List sessions, newest first.
-
-### `thirdeye events`
-
-```
-thirdeye events <id> [--json | --tree] [--no-findings] [--eval NAME]
-                     [--tag NAME] [--since DATE] [--until DATE]
+```bash
+thirdeye list [--platform NAME | --harness NAME] [--cwd PATH] [--status STATUS]
+              [--tag NAME] [--since DATE] [--until DATE] [--json | --tree]
 ```
 
-All events for a session. Eval findings annotate the timeline by default; suppress with `--no-findings` or filter with `--eval`.
+List sessions, newest first (JSONL by default; `--tree` for human-readable output).
+
+### `thirdeye events` / `thirdeye show`
+
+```bash
+thirdeye events <id> [--type TYPE] [--json | --tree] [--width 120]
+                     [--findings | --no-findings] [--eval NAME]
+thirdeye show <id> [--json | --tree] [--width 120]
+```
+
+Print all events for a session. `events` weaves per-turn eval findings inline by default (`--no-findings` suppresses them; `--eval` filters to one rubric).
 
 ### `thirdeye event`
 
-```
-thirdeye event <id> <seq> [--json]
+```bash
+thirdeye event <id> <seq> [--field KEY] [--findings | --no-findings] [--eval NAME]
 ```
 
-One event, fully expanded.
+Print one event, fully expanded as indented JSON, or extract a single key from `data` with `--field`.
 
 ### `thirdeye tail`
 
-```
-thirdeye tail <id> [-n N] [--json]
+```bash
+thirdeye tail <id> [-n 10] [--json | --tree] [--width 120]
 ```
 
-Most recent `N` events for a session (default `N` follows tool's standard).
+Print the last `N` events for a session (default `10`).
 
 ### `thirdeye search`
 
-```
-thirdeye search <query> [--platform NAME] [--cwd PATH] [--tag NAME]
-                        [--since DATE] [--until DATE] [--json | --tree]
+```bash
+thirdeye search <query> [--platform NAME | --harness NAME] [--cwd PATH]
+                        [--tag NAME] [--since DATE] [--until DATE]
 ```
 
-Substring scan across every captured event.
+Substring scan across every captured event, emitting JSONL.
 
 ### `thirdeye stats`
 
-```
-thirdeye stats [--platform NAME] [--since DATE] [--until DATE] [--json]
+```bash
+thirdeye stats [id]
 ```
 
-Aggregate counts and totals across sessions.
+Aggregate counts and totals globally, or for one session when `id` is provided.
+
+### `thirdeye ingest`
+
+```bash
+thirdeye ingest --platform <name> [--session-id ID] [--cwd PATH]
+```
+
+Read newline-delimited JSON events (`{"t": "...", "data": {...}}`) from stdin and append them to a local session.
 
 ---
 
@@ -178,21 +263,21 @@ Aggregate counts and totals across sessions.
 
 ### `thirdeye tag`
 
-```
+```bash
 thirdeye tag <id> <seq> --add tag1,tag2
 thirdeye tag <id> <seq> --remove tag1
 thirdeye tag <id> --list
 ```
 
-Add or remove comma-separated tags on a specific event. `--list` shows every tagged event in a session.
+Add, remove, or list tags on session events.
 
 ### `thirdeye tags`
 
-```
+```bash
 thirdeye tags [--json]
 ```
 
-Global inventory of every tag across all sessions, with counts.
+Global inventory of every tag across all sessions, with event and session counts.
 
 ---
 
@@ -200,117 +285,53 @@ Global inventory of every tag across all sessions, with counts.
 
 ### `thirdeye usage`
 
-```
-thirdeye usage [--platform NAME] [--harness NAME] [--model SUBSTR]
+```bash
+thirdeye usage [id] [--platform NAME | --harness NAME] [--model SUBSTR]
                [--since DATE] [--until DATE]
                [--top N] [--sort total|input|output|ts] [--json]
+thirdeye usage reindex [id]
+thirdeye usage reset --yes
+thirdeye usage errors [-n 20] [--platform NAME] [--phase NAME] [--since DATE] [--until DATE] [--json]
 ```
 
-Global rollup, sessions ordered by total token spend.
-
-### `thirdeye usage <id>`
-
-```
-thirdeye usage <id> [--json]
-```
-
-Per-turn detail for one session, anchored to event `seq`.
-
-### `thirdeye usage reindex`
-
-```
-thirdeye usage reindex
-```
-
-Rebuild `<thirdeye_home>/usage.db` from every `usage.jsonl` under `traces/`. Safe to run any time.
-
-### `thirdeye usage errors`
-
-```
-thirdeye usage errors
-```
-
-Tail the capture audit log written when usage parsing fails.
+Global rollup, per-session call breakdown, SQLite index rebuild (`reindex`), sidecar/DB reset (`reset --yes`), and error log inspection (`errors`).
 
 ---
 
-## Evaluations
+## Evaluations & agent CLI
 
-### `thirdeye eval def list`
+### `thirdeye eval def`
 
-```
+```bash
 thirdeye eval def list
-```
-
-List available rubrics (shipped + user-created).
-
-### `thirdeye eval def show`
-
-```
 thirdeye eval def show <name>
-```
-
-Print the directive text for a rubric.
-
-### `thirdeye eval def create`
-
-```
-thirdeye eval def create <name> --directive "<text>"
-thirdeye eval def create <name> --from <path>
-```
-
-Create a custom rubric.
-
-### `thirdeye eval def edit`
-
-```
+thirdeye eval def create <name> (--directive TEXT | --directive-file PATH | --from NAME) [--description TEXT] [--default-agent claude] [--force]
 thirdeye eval def edit <name>
-```
-
-Open a rubric in `$EDITOR`.
-
-### `thirdeye eval def rm`
-
-```
 thirdeye eval def rm <name>
 ```
 
-Delete a rubric.
+Manage eval rubrics in `<thirdeye_home>/evals/defs/`.
 
-### `thirdeye eval run`
+### `thirdeye eval` runs & results
 
-```
-thirdeye eval run <id> --agent claude|codex|gemini
-                       [--using NAME] [--background]
-```
-
-Dispatch an evaluator agent against a session. `--using` selects the rubric (default `default`). `--background` detaches. Exit code is always `0`; the verdict is in the result.
-
-### `thirdeye eval show`
-
-```
-thirdeye eval show <id> [--using NAME] [--json]
+```bash
+thirdeye eval run <id> --agent claude|codex [--using default] [--background] [--json] [--save | --no-save]
+thirdeye eval batch <def_name> <id...> --agent claude|codex
+thirdeye eval show <id> [--id RUN_ID] [--using NAME] [--json]
+thirdeye eval list [id] [--using NAME] [--agent NAME] [--verdict pass|warn|fail|unknown] [--since DATE] [--until DATE] [--json]
+thirdeye eval results --def <name> [--as-json]
+thirdeye eval status [id] [--json]
 ```
 
-Latest eval result for a session.
+Built-in judge agents are `claude` and `codex` (additional custom agents can be defined in `<thirdeye_home>/eval-agents.yaml`). `batch` dispatches up to 25 sessions in the background.
 
-### `thirdeye eval list`
+### `thirdeye agent`
 
-```
-thirdeye eval list [--platform NAME] [--cwd PATH]
-                   [--since DATE] [--until DATE]
-                   [--verdict pass|warn|fail] [--using NAME] [--json]
+```bash
+thirdeye agent "<task>" [--agent claude] [--fix] [--skill PATH] [--skills] [--cwd DIR] [--stream]
 ```
 
-History of eval runs across sessions.
-
-### `thirdeye eval status`
-
-```
-thirdeye eval status
-```
-
-Show background eval jobs and their state.
+Run an AI agent against your captured sessions. Injects all built-in skills and runs read-only unless `--fix` is set.
 
 ---
 
@@ -318,24 +339,24 @@ Show background eval jobs and their state.
 
 See [Browser UI](/docs/ui) for the full reference.
 
-### `thirdeye ui`
+### `thirdeye ui` / `thirdeye serve`
 
-```
-thirdeye ui [--port N] [--host ADDR] [--no-browser]
-thirdeye serve [--port N] [--host ADDR] [--no-browser]
+```bash
+thirdeye ui [--port 0] [--host 127.0.0.1] [--no-browser]
+thirdeye serve [--port 0] [--host 127.0.0.1] [--no-browser]
 ```
 
-Launch the local browser UI. Defaults to `http://127.0.0.1:8765` and auto-opens your default browser. `thirdeye serve` is a full alias of `thirdeye ui` — same host, port, and browser flags. The browser UI ships with every installation — no extra to install.
+Launch the local browser UI. `--port 0` picks a free loopback port automatically and prints `thirdeye ui: http://127.0.0.1:<port>`.
 
 ### `thirdeye views`
 
-```
+```bash
 thirdeye views list --page sessions
-thirdeye views save <name> --page sessions
-thirdeye views delete <name> --page sessions
+thirdeye views save --page sessions --name <name> --path '?since=7d&order=newest'
+thirdeye views delete --page sessions --name <name>
 ```
 
-Manage saved filter views from the CLI. Views are persisted at `<thirdeye_home>/views/<page>.json` and shared with the UI sidebar.
+Manage saved filter views persisted at `<thirdeye_home>/views/sessions.json`.
 
 ---
 
@@ -343,40 +364,31 @@ Manage saved filter views from the CLI. Views are persisted at `<thirdeye_home>/
 
 See [Agent skills](/docs/skills) for usage patterns.
 
-### `thirdeye skills list`
+### `thirdeye skills`
 
-```
+```bash
 thirdeye skills list
+thirdeye skills add [-p PATH | --claude | --codex | --grok] [--only NAME] [--force]
 ```
 
-Print bundled skill names.
-
-### `thirdeye skills add`
-
-```
-thirdeye skills add [-p PATH | --claude | --codex]
-                    [--only NAME] [--force]
-```
-
-Install bundled skills as symlinks, one directory per skill. With no target flag the destination is `.agents/skills/`. On Windows without Developer Mode or admin rights, where a symlink can't be created, thirdeye copies the directory instead — rerun with `--force` after upgrading thirdeye to refresh copied skills.
-
-| Flag | Effect |
-|---|---|
-| `-p`, `--path PATH` | Install into one custom skills folder — any relative or absolute path. Cannot be combined with `--claude` or `--codex`. |
-| `--claude` | Install into `.claude/skills`. |
-| `--codex` | Install into `.codex/skills`. |
-| `--only NAME` | Install only the named skill. Repeatable; defaults to all bundled skills. |
-| `--force` | Replace an existing entry at the destination. |
-
-`--claude` and `--codex` may be combined to install into both in one run. Use `-p ~/.claude/skills` to install user-level so the skills resolve in every repo.
+Install bundled skills as symlinks (copy fallback on Windows without symlink privileges). With no target flag, installs into `.agents/skills/`.
 
 ---
 
-## Global options
+## Environment variables
 
-| Flag / env var | Effect |
-|----------------|--------|
-| `--json` | Emit JSONL on commands that support it. |
-| `--tree` | Human-readable layout where supported. |
-| `THIRDEYE_HOME` | Override the data directory (default: `~/.thirdeye`, i.e. `C:\Users\<name>\.thirdeye` on Windows). |
-| `thirdeye --help` | Full inline reference; works on every subcommand. |
+| Variable | Effect |
+|---|---|
+| `THIRDEYE_HOME` | Override the data directory (default `~/.thirdeye`, or `C:\Users\<name>\.thirdeye` on Windows). |
+| `THIRDEYE_CAPTURE_ENV` | Comma-separated env patterns (e.g. `WB_*`) overriding `capture_env` in `config.yaml`. |
+| `THIRDEYE_LOGFIRE_TOKEN` | Headless Logfire write token; automatically enables Logfire export when set. |
+| `THIRDEYE_LOGFIRE_ENABLED` | Explicitly enable/disable Logfire export (`1`/`true` vs `0`/`false`). |
+| `THIRDEYE_LOGFIRE_API_KEY` | Override the Logfire project dataset API key. |
+| `THIRDEYE_OTEL_SYNC` | Set to `1` in Cloud VMs or short-lived bot processes to flush OTel spans synchronously before hook exit. |
+| `THIRDEYE_OTEL_SYNC_TIMEOUT_MS` | Timeout in ms for synchronous OTel flush (default `3000`, capped at `300000`). |
+| `THIRDEYE_GROK_CLOUD` | Set to `1` in Cloud VMs to disable local `--project` suppression and tag sessions `cloud` (alias: `THIRDEYE_CURSOR_CLOUD`). |
+| `THIRDEYE_GROK_CLOUD_API_KEY` | Cloud Agents REST & SSE API key (fallbacks: `THIRDEYE_CURSOR_API_KEY`, `CURSOR_API_KEY`). |
+| `THIRDEYE_GROK_ADMIN_API_KEY` | Team/Enterprise Admin API key for usage & billing (fallbacks: `THIRDEYE_CURSOR_ADMIN_API_KEY`, `CURSOR_ADMIN_API_KEY`). |
+| `THIRDEYE_GROK_CLOUD_API_BASE` | Override Cloud API base URL (fallback: `THIRDEYE_CURSOR_API_BASE`, default `https://api.cursor.com`). |
+| `GROK_HOME` | Override Grok Build's home directory (default `~/.grok`). |
+| `COPILOT_HOME` | Override GitHub Copilot's home directory (default `~/.copilot`). |

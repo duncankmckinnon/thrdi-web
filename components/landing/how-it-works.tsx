@@ -4,7 +4,8 @@ const steps: { number: string; title: string; description: ReactNode; code: stri
   {
     number: "1",
     title: "Install",
-    description: "One command, including the browser UI and Logfire support.",
+    description:
+      "One command on macOS, Linux, or Windows — browser UI and Pydantic Logfire support included.",
     code: "brew install duncankmckinnon/tap/thirdeye",
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -18,7 +19,7 @@ const steps: { number: string; title: string; description: ReactNode; code: stri
     number: "2",
     title: "Wire it up",
     description:
-      "Set up tracing, agent skills, and optional Logfire sync in one guided flow.",
+      "Configure all six platforms, bundled agent skills, Logfire export, and the Cloud background watcher in one guided flow.",
     code: "thirdeye setup",
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -31,7 +32,7 @@ const steps: { number: string; title: string; description: ReactNode; code: stri
     number: "3",
     title: "Understand & improve your workflow",
     description:
-      "List, tail, search, tag, and evaluate every session",
+      "List, search, tag, evaluate with rubrics, or inspect live nested traces in Logfire and the local UI.",
     code: 'thirdeye list && thirdeye search "auth refactor" --tag review',
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -56,7 +57,7 @@ export function HowItWorks() {
 
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-8 2xl:gap-6">
             {steps.map((step, index) => (
-              <div key={step.number} className="relative flex flex-col items-center text-center">
+              <div key={step.number} className="relative flex h-full flex-col items-center text-center">
                 {/* Step number badge */}
                 <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent-primary to-brand-accent-secondary text-white shadow-lg shadow-brand-accent-primary/25">
                   {step.icon}
@@ -72,13 +73,13 @@ export function HowItWorks() {
                   </div>
                 )}
 
-                <h3 className="mt-6 text-xl font-semibold text-brand-text-primary">
+                <h3 className="mt-6 text-lg font-semibold text-brand-text-primary lg:whitespace-nowrap">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
                   {step.description}
                 </p>
-                <div className="mt-4 w-full overflow-x-auto rounded-lg border border-brand-bg-tertiary bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs [@media(min-width:1600px)]:whitespace-nowrap">
+                <div className="mt-5 w-full overflow-x-auto whitespace-nowrap rounded-lg border border-brand-bg-tertiary bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs">
                   <span className="text-brand-text-muted">$ </span>
                   <span className="text-brand-text-primary">{step.code}</span>
                 </div>

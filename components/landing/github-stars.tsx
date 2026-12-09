@@ -1,16 +1,39 @@
+import { measure, recordMetric } from "@/lib/observability";
+
 const REPO = "duncankmckinnon/thirdeye";
 const STAR_THRESHOLD = 25;
 
 async function getStarCount(): Promise<number> {
+  const startedAt = performance.now();
+  let outcome: "success" | "http_error" | "error" = "error";
+
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return 0;
-    const data = await res.json();
-    return data.stargazers_count ?? 0;
+    return await measure(
+      "github.fetch-stars",
+      { "github.repo": REPO },
+      async () => {
+        const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+          next: { revalidate: 3600 },
+        });
+        if (!res.ok) {
+          outcome = "http_error";
+          return 0;
+        }
+        const data = await res.json();
+        outcome = "success";
+        return data.stargazers_count ?? 0;
+      },
+    );
   } catch {
+    outcome = "error";
     return 0;
+  } finally {
+    recordMetric("github.stars_fetch", 1, { outcome });
+    recordMetric(
+      "github.stars_fetch.duration_ms",
+      performance.now() - startedAt,
+      { outcome },
+    );
   }
 }
 

@@ -1,0 +1,79 @@
+---
+title: OpenAI Codex
+description: Dual notify + hooks.json capture, rollout JSONL reconstruction, nested code-mode tools, and subagent deduplication for Codex CLI.
+order: 2
+parent: tracing
+---
+
+thirdeye captures **OpenAI Codex** sessions across the CLI and Codex app by combining Codex's `notify` callback, native `hooks.json` lifecycle hooks, and rollout JSONL reconstruction.
+
+## Install
+
+```bash
+thirdeye add --codex
+```
+
+Codex's `notify` slot in `~/.codex/config.toml` holds a single program's argv rather than a list of callbacks. If another notifier already owns that slot, `thirdeye add --codex` refuses to overwrite it unless you pass `--force`:
+
+```bash
+thirdeye add --codex --force
+```
+
+## Dual-mechanism capture
+
+### 1. `notify` in `~/.codex/config.toml`
+
+`thirdeye-codex-notify` runs when a turn completes and reconstructs the rich turn tree from Codex's rollout JSONL file. If you already use a custom `notify` script, chain it through a small dispatcher or replace it with `--force`.
+
+### 2. Additive `~/.codex/hooks.json`
+
+Alongside `notify`, `thirdeye add --codex` appends additive handlers for the 8 events supported by Codex's `hooks.json` contract:
+
+- `SessionStart`, `SessionEnd`
+- `UserPromptSubmit`
+- `SubagentStart`, `SubagentStop`
+- `PermissionRequest`
+- `PreCompact`, `PostCompact`
+
+`PreToolUse`, `PostToolUse`, and `Stop` are deliberately **not** wired in `hooks.json` because rollout reconstruction already gives `notify` complete tool payloads, timings, and token usage without capturing every event twice. During `install`, thirdeye also strips any misconfigured `thirdeye-claude-*` entries under Codex hooks.
+
+## Rollout reconstruction & filtering
+
+For each turn, thirdeye walks Codex's rollout frames to assemble deterministic turn span IDs (`turn_span_id`) and deduplicate repeated `token_count` and `item_completed` frames before computing usage and `operation.cost`.
+
+When the Codex app or CLI prepends ambient blocks to `user` messages — such as `<environment_context>`, `<recommended_plugins>`, `<task-notification>`, `<in-app-browser-context>`, or `# AGENTS.md instructions` — thirdeye strips those synthetic prefixes so turn inputs reflect what was actually asked.
+
+## Nested code-mode tool calls
+
+When Codex executes multi-step or code-mode scripts inside a turn, thirdeye extracts nested `item_completed` items as child tool spans beneath their parent tool span:
+
+- `CommandExecution` -> `exec_command` (records non-zero exit codes as errors)
+- `McpToolCall` -> `<server>.<tool>`
+- `FileChange` -> `apply_patch`
+- `Extension` -> `web_search`, `open_page`, `sleep`, `image_generation`
+- `ImageView` -> `view_image`
+
+Failed items mark the exported span with OpenTelemetry `ERROR` status.
+
+## Subagent deduplication and recovery
+
+Spawned Codex subagents are correlated into nested `invoke_agent` spans under their parent turn (recovering task-header inputs and subagent assistant outputs from `SubagentStart` / `SubagentStop` and sibling transcripts) instead of being exported as duplicate top-level sessions.
+
+## Bundled skills and Logfire MCP
+
+```bash
+thirdeye skills add --codex            # -> .codex/skills/
+thirdeye skills add -p ~/.codex/skills # user-level across all repos
+```
+
+To let Codex query exported Logfire traces directly, see [Query Logfire with MCP](/docs/logfire-mcp#codex).
+
+## Verify and detach
+
+```bash
+thirdeye list --platform codex --tree
+thirdeye usage --platform codex
+thirdeye remove --codex
+```
+
+`remove --codex` removes thirdeye's `notify` entry (only when thirdeye owns slot 0) and its `~/.codex/hooks.json` handlers while keeping captured traces under `~/.thirdeye/traces/codex/` intact.

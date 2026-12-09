@@ -1,10 +1,10 @@
 ---
-title: Evaluations
-description: LLM-as-judge against recorded sessions, with custom rubrics.
+title: Evaluations & agent CLI
+description: Grade recorded sessions with LLM-as-judge rubrics or run ad-hoc investigations with thirdeye agent.
 order: 6
 ---
 
-thirdeye lets you grade a recorded session by dispatching one of your installed CLI agents (`claude`, `codex`, or `gemini`) as an LLM-as-judge. Rubrics — called **eval definitions** — are named directive text bundled with sensible defaults and editable per-user. Results are append-only at `<session>/evals.jsonl` and per-turn findings anchor to the event `seq` they comment on, so `thirdeye events <id>` annotates its timeline with the findings inline.
+thirdeye lets you grade a recorded session by dispatching one of your installed CLI agents (`claude`, `codex`, or a custom adapter in `<thirdeye_home>/eval-agents.yaml`) as an LLM-as-judge. Rubrics — called **eval definitions** — are named directive text bundled with sensible defaults and editable per-user. Results are append-only at `<session>/evals.jsonl` and per-turn findings anchor to the event `seq` they comment on, so `thirdeye events <id>` annotates its timeline with the findings inline.
 
 The eval run itself is captured as a thirdeye-traced session, so every grading run has its own audit trail.
 
@@ -17,39 +17,40 @@ Three shipped defaults are lazily materialized into `<thirdeye_home>/evals/defs/
 - `tool-quality` — flags incorrect tool selection and error-recovery patterns.
 
 ```bash
-thirdeye eval def list                                       # available rubrics
-thirdeye eval def show default                               # see the directive
-thirdeye eval def create my-rubric --directive "<text>"      # custom rubric
-thirdeye eval def edit my-rubric                             # open in $EDITOR
-thirdeye eval def rm my-rubric                               # delete
+thirdeye eval def list                                          # available rubrics
+thirdeye eval def show default                                  # see the directive
+thirdeye eval def create my-rubric --directive "<text>"         # inline directive
+thirdeye eval def create my-rubric --directive-file rubric.md   # from file
+thirdeye eval def create my-rubric --from token-efficiency      # copy existing
+thirdeye eval def edit my-rubric                                # open in $EDITOR
+thirdeye eval def rm my-rubric                                  # delete
 ```
 
-A directive is just markdown text — describe what to look for, what verdicts mean, and what shape findings should take.
+A directive is plain markdown text — describe what to look for, what verdicts mean, and what shape findings should take.
 
 ## Running an eval
 
 ```bash
 thirdeye eval run <id> --agent claude
-thirdeye eval run <id> --using token-efficiency --agent gemini
+thirdeye eval run <id> --using token-efficiency --agent codex
 ```
 
 `--using` selects the rubric (defaults to `default`). `--agent` picks which CLI runs as judge.
 
 The dispatched agent runs **read-only** with platform-specific sandboxes:
 
-- Claude — `--allowedTools` allowlist limited to `thirdeye` and `sqlite3`.
-- Codex — `--sandbox read-only`.
-- Gemini — `--approval-mode plan`.
+- **Claude** — `--allowedTools` allowlist limited to `thirdeye` and `sqlite3`.
+- **Codex** — `--sandbox read-only`.
+- **Custom agents** — configure additional CLI agents in `<thirdeye_home>/eval-agents.yaml`.
 
-No new Python deps — thirdeye shells out to the agent binaries you already have installed.
+### Background & batch mode
 
-### Background mode
-
-For long-running evals, detach into the background:
+For long-running evals or grading multiple sessions at once (up to 25 sessions per batch):
 
 ```bash
 thirdeye eval run <id> --agent claude --background
-thirdeye eval status                                # poll background jobs
+thirdeye eval status                                      # poll background jobs
+thirdeye eval batch token-efficiency <id1> <id2> --agent claude
 ```
 
 Exit code is `0` regardless of verdict — the verdict is in the result, not the process status.
@@ -57,29 +58,50 @@ Exit code is `0` regardless of verdict — the verdict is in the result, not the
 ## Viewing results
 
 ```bash
-thirdeye eval show <id>                  # latest result for a session
+thirdeye eval show <id>                        # latest result for a session
 thirdeye eval show <id> --using my-rubric
-thirdeye eval list                       # history across all sessions
-thirdeye eval list --since 2026-05-01 --verdict warn
+thirdeye eval list                             # history across all sessions
+thirdeye eval list --since 7d --verdict warn
+thirdeye eval results --def token-efficiency   # every run of one rubric
 ```
 
-Each result has a verdict (`pass` / `warn` / `fail`), score(s), and per-turn findings.
+Each result has a verdict (`pass` / `warn` / `fail` / `unknown`), scores, and per-turn findings.
 
 ### Inline annotations
 
 By default, `thirdeye events <id>` and `thirdeye event <id> <seq>` weave findings into the event timeline using each finding's anchored `seq`:
 
 ```bash
-thirdeye events <id>                     # annotated by default
-thirdeye events <id> --no-findings       # suppress
+thirdeye events <id>                           # annotated by default
+thirdeye events <id> --no-findings             # suppress
 thirdeye events <id> --eval token-efficiency   # only one rubric's findings
 ```
 
-This is the fastest way to read an eval — you see the model's critique sitting right next to the turn it's critiquing.
+This is the fastest way to read an eval — you see the model's critique sitting right next to the turn it is critiquing.
+
+## Investigate with `thirdeye agent`
+
+When you want an agent to investigate across multiple sessions without writing a formal rubric, use `thirdeye agent`:
+
+```bash
+thirdeye agent "audit tool failures in antigravity sessions this week"
+thirdeye agent "compare token spend on auth refactor sessions" --agent codex --stream
+```
+
+`thirdeye agent` injects all five bundled skills by default and runs in **read-only** mode unless `--fix` is passed:
+
+| Flag | Effect |
+|---|---|
+| `--agent NAME` | Agent CLI to dispatch (`claude`, `codex`, or custom). Default: `claude`. |
+| `--fix` | Unlock full tool access so the agent can edit files (default: read-only). |
+| `--skill PATH` | Append a custom skill file to the prompt alongside the built-in skills (repeatable). |
+| `--skills` | List built-in skills available to the agent and exit. |
+| `--cwd DIR` | Working directory context injected into the prompt (default: current directory). |
+| `--stream` | Stream tool calls and results live as the agent explores. |
 
 ## In the browser UI
 
-Everything above is also available in [`thirdeye ui`](/docs/ui): browse and edit rubrics, dispatch single-session or **batch** runs across a selection, and read results through two cross-cuts — every run of one rubric across sessions (`/evals/defs/<name>/results`), or every run of one rubric on one session with parsed verdict and score columns (`/sessions/<id>/evals/<def_name>`).
+Everything eval-related is also available in [`thirdeye ui`](/docs/ui): browse and edit rubrics, dispatch single-session or **batch** runs across a selection, and read results through two cross-cuts — every run of one rubric across sessions (`/evals/defs/<name>/results`), or every run of one rubric on one session with parsed verdict and score columns (`/sessions/<id>/evals/<def_name>`).
 
 ## Tips
 

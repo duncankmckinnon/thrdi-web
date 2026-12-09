@@ -50,8 +50,8 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
         <a
           key={heading.id}
           href={`#${heading.id}`}
-          className={`block text-sm py-1 transition-colors ${
-            heading.level === 3 ? "pl-4" : ""
+          className={`block text-[13px] leading-snug py-1 transition-colors ${
+            heading.level === 3 ? "pl-3" : ""
           } ${
             activeId === heading.id
               ? "text-brand-accent-primary"

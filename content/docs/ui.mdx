@@ -1,56 +1,50 @@
 ---
 title: Browser UI
-description: Local, loopback-only browser UI for exploring sessions, evals, and token usage.
+description: Local, loopback-only browser UI for exploring sessions, evals, token usage, and Logfire settings.
 order: 7
 ---
 
-`thirdeye ui` launches a local browser UI as a richer alternative to the CLI for exploring sessions, visualizing traces, tagging events, authoring evals, and watching token spend over time. The server is opt-in, binds loopback only, and reads/writes the same `<thirdeye_home>/` tree the CLI uses.
+`thirdeye ui` launches a local browser UI as a richer alternative to the CLI for exploring sessions, visualizing traces, tagging events, authoring evals, watching token spend over time, and managing Logfire credentials. The server is opt-in, binds loopback only, and reads/writes the same `<thirdeye_home>/` tree the CLI uses.
 
 <UIPreview />
 
-The preview above mirrors the sessions list at `/` — saved-views sidebar, filter form with the tag multi-select, the Ask panel, the eval batch bar, and the sessions table. Click a session id in the real UI to drill into its event tree.
+The preview above mirrors the sessions list at `/` — saved-views sidebar, filter form with the tag multi-select, the Ask panel, the eval batch bar, and the sessions table across all six platforms. Click a session id in the real UI to drill into its event tree.
 
 ## Install
 
 The Homebrew package includes the browser UI and all of its dependencies:
 
 ```bash
-brew install duncanmckinnon/tap/thirdeye
+brew install duncankmckinnon/tap/thirdeye
 ```
 
 The browser UI ships with every Python installation too — no extra to opt into:
 
 ```bash
-pip install thrdi
-```
-
-Using `pipx`? Install thirdeye normally:
-
-```bash
-pipx install thrdi
+uv tool install thrdi   # or: pipx install thrdi / pip install thrdi
 ```
 
 ## Launch
 
 ```bash
-thirdeye ui                        # http://127.0.0.1:8765 by default
-thirdeye ui --port 9000            # pick a port
+thirdeye ui                        # picks a free loopback port and opens your browser
+thirdeye ui --port 8765            # pin a specific port
 thirdeye ui --host 127.0.0.1       # interface to bind (loopback only)
 thirdeye ui --no-browser           # don't auto-open the browser
 thirdeye serve                     # full alias of `thirdeye ui`, same flags
 ```
 
-The CLI opens your default browser unless `--no-browser` is passed. `Ctrl-C` stops the server. `thirdeye serve` launches the same server with the same host, port, and browser flags — use whichever name you prefer.
+By default (`--port 0`), thirdeye binds a free port on `127.0.0.1`, prints `thirdeye ui: http://127.0.0.1:<port>`, and opens your default browser unless `--no-browser` is passed. `Ctrl-C` stops the server.
 
 ## What you can do
 
 ### Browse sessions
 
-The list at `/` shows every recorded session across every platform, with filters for platform, cwd, status (open / closed / stale), date range, and a **tag multi-select** drawn from every tag in your history. Defaults to the last 7 days, newest first. The active filter persists in `localStorage`, so navigating away and back keeps your view.
+The list at `/` shows every recorded session across all six platforms (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`), with filters for platform, cwd, status (`open` / `closed` / `stale`), date range, and a **tag multi-select** drawn from every tag in your history. Defaults to the last 7 days, newest first. The active filter persists in `localStorage`, so navigating away and back keeps your view.
 
 ### Ask panel (agentic filters)
 
-Both `/` and `/search` carry an **Ask** textarea. Type a natural-language description — "find sessions about the workbench plan", "long-lasting claude runs this week" — pick a CLI agent (`claude` / `codex` / `gemini`), and submit.
+Both `/` and `/search` carry an **Ask** textarea. Type a natural-language description — "find sessions about the workbench plan", "long-lasting antigravity runs this week" — pick a CLI agent (`claude` / `codex`), and submit.
 
 The agent receives a grounded vocabulary block (your platforms, cwds, tags) plus the bundled `thirdeye-filter` skill and returns a structured JSON envelope. The UI **auto-fills the existing filter form** with the proposed values — review or tweak any field, then hit Search / Filter to run. No auto-execute, no separate Run button to learn.
 
@@ -60,8 +54,8 @@ From `/`, name a filter combination and pin it to the sidebar. Saved views persi
 
 ```bash
 thirdeye views list --page sessions
-thirdeye views save my-view --page sessions
-thirdeye views delete my-view --page sessions
+thirdeye views save --page sessions --name my-view --path '?since=7d&order=newest'
+thirdeye views delete --page sessions --name my-view
 ```
 
 ### Session view
@@ -78,7 +72,7 @@ Substring search with the same filters as `thirdeye search`. Each hit links stra
 
 ### Usage charts
 
-`/usage` renders daily tokens-over-time (stacked input / output) and sessions-per-day charts via vendored Chart.js, plus totals cards. Filter by platform / since / until. Per-session usage at `/sessions/<id>/usage` keeps the existing per-turn detail view.
+`/usage` renders daily tokens-over-time (stacked input / output) and sessions-per-day charts via vendored Chart.js, plus totals cards. Filter by platform / since / until. Per-session usage at `/sessions/<id>/usage` keeps the per-turn detail view.
 
 ### Author and run evals
 
@@ -86,15 +80,19 @@ Browse, edit, and create eval definitions (YAML rubrics) in the browser. Dispatc
 
 Two complementary cross-cuts ship in the UI:
 
-- **`/evals/defs/<name>/results`** — every run of one definition across every session it's been applied to. Sortable, with verdict / agent / started-at / duration and a link to each run's findings. Useful for tracking how one rubric grades across your history.
-- **`/sessions/<id>/evals/<def_name>`** — every run of one definition on one session. Renders the definition's full directive text plus a table of every run on that session, with parsed columns: run id, verdict, one column per score key seen across runs (with `—` for absent), findings count, duration, started, agent. Useful for comparing iterations of the same rubric on a single session.
+- **`/evals/defs/<name>/results`** — every run of one definition across every session it has been applied to. Sortable, with verdict / agent / started-at / duration and a link to each run's findings.
+- **`/sessions/<id>/evals/<def_name>`** — every run of one definition on one session. Renders the definition's full directive text plus a table of every run on that session, with parsed columns: run id, verdict, one column per score key seen across runs (with `—` for absent), findings count, duration, started, agent.
+
+### Settings
+
+`/settings` lets you view Logfire export status, paste a Logfire **Gateway key** (write token) when running in an environment where browser OAuth is unavailable, save an optional Logfire project dataset API key, or disable export without deleting your saved key.
 
 ## Keyboard shortcuts
 
 Inside the session tree:
 
 | Key | Action |
-|-----|--------|
+|---|---|
 | `↑` / `↓` | Move between sibling events. |
 | `←` | Collapse the focused node (or jump to its parent if already collapsed). |
 | `→` | Expand the focused node. |
@@ -103,13 +101,13 @@ Inside the session tree:
 ## Security model
 
 - The server **binds `127.0.0.1` by default** and refuses to listen on other interfaces unless `--host` is overridden explicitly.
-- **No authentication.** The UI is intended for local use on a trusted workstation. Don't expose it over a network or tunnel it without adding your own auth layer in front.
+- **No authentication.** The UI is intended for local use on a trusted workstation. Do not expose it over a network or tunnel it without adding your own auth layer in front.
 - All reads and writes operate on the same `<thirdeye_home>/` tree the CLI uses (`THIRDEYE_HOME` env var, default `~/.thirdeye/`).
 
 ## Troubleshooting
 
 - **`ModuleNotFoundError: starlette`** — the installation is incomplete. Reinstall with `pip install --upgrade --force-reinstall thrdi`.
-- **`OSError: [Errno 48] Address already in use`** — another process holds the port. Pass `--port` with a free port, or stop the other process.
+- **`OSError: [Errno 48] Address already in use`** — another process holds the requested `--port`. Omit `--port` (defaults to `0` for a free port) or pass another free port.
 - **Browser didn't open** — pass `--no-browser` to suppress the auto-open and copy the printed URL manually. On headless machines, always use `--no-browser`.
-- **Live tail isn't updating** — confirm the session is still `open` (the session header shows status). Closed sessions render the full timeline but don't stream. Some restrictive corporate proxies break SSE; running the browser on the same host as the server avoids the proxy entirely.
+- **Live tail isn't updating** — confirm the session is still `open` (the session header shows status). Closed sessions render the full timeline but do not stream. Some restrictive corporate proxies break SSE; running the browser on the same host as the server avoids the proxy entirely.
 - **404 on a session ID** — IDs accept any unique prefix. If you typed an ambiguous prefix the 404 page lists the closest matches; click one to disambiguate.

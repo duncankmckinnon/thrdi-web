@@ -1,14 +1,14 @@
 ---
 title: Pydantic Logfire
-description: Mirror completed Claude Code, Codex, Cursor, and Copilot turns as nested OpenTelemetry traces.
+description: Stream live mid-turn and completed turns from all six platforms as nested OpenTelemetry traces.
 order: 3
 ---
 
-thirdeye is local-first, but it can optionally mirror each captured Claude Code, Codex, Cursor, or Copilot session to [Pydantic Logfire](https://pydantic.dev/logfire). Export is live once enabled; there is no separate batch-export step.
+thirdeye is local-first, but it can optionally mirror every captured session from Claude Code, Codex, Cursor, GitHub Copilot, Google Antigravity, and Grok Build to [Pydantic Logfire](https://pydantic.dev/logfire). Export is live once enabled; there is no separate batch-export step.
 
 ## Enable export
 
-Every installation — Homebrew, `pipx`, `uv`, or `pip` — includes Logfire support, so there's no separate extra to install:
+Every installation — Homebrew, `uv`, `pipx`, or `pip` — includes Logfire support, so there is no separate extra to install:
 
 ```bash
 thirdeye logfire enable
@@ -33,58 +33,85 @@ To stop exporting while keeping the saved token:
 thirdeye logfire disable
 ```
 
+### Headless, VM, and Cloud export
+
+In headless Linux VMs, CI containers, and Cloud Agent VMs where browser OAuth is unavailable, configure export with environment variables:
+
+```bash
+export THIRDEYE_LOGFIRE_TOKEN="<your-logfire-write-token>"
+export THIRDEYE_OTEL_SYNC=1
+```
+
+- `THIRDEYE_LOGFIRE_TOKEN` supplies the project write token and automatically activates export.
+- `THIRDEYE_LOGFIRE_ENABLED` (`1`/`true` or `0`/`false`) explicitly toggles export when a token is persisted in `config.yaml`.
+- `THIRDEYE_LOGFIRE_API_KEY` optionally supplies a dataset API key.
+- `THIRDEYE_OTEL_SYNC=1` flushes OTel spans synchronously before each hook exits (bounded by `THIRDEYE_OTEL_SYNC_TIMEOUT_MS`, default `3000` ms) so ephemeral VMs never tear down mid-flush.
+
+See [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for complete setups.
+
 ## Query and visualize your traces
 
 Logfire export is only the first half of the workflow. Connect your coding agent to Logfire's hosted MCP server to ask questions about captured sessions or maintain dashboards without copying telemetry into the prompt by hand:
 
-- **[Query Logfire with MCP](/docs/logfire-mcp)** — connect Claude Code, Codex, Cursor, or Copilot and investigate sessions with natural-language questions backed by SQL.
+- **[Query Logfire with MCP](/docs/logfire-mcp)** — connect Claude Code, Codex, Cursor, or Antigravity and investigate sessions with natural-language questions backed by SQL.
 - **[Build coding-agent dashboards](/docs/logfire-dashboards)** — turn validated MCP queries into reusable Logfire dashboards for cost, throughput, outcomes, and tool behavior.
 
 The Logfire write token saved by thirdeye and the MCP connection are separate credentials. MCP normally uses browser OAuth; never reuse the saved write token as an MCP credential.
 
 ## Trace shape
 
-Each thirdeye session becomes one Logfire trace, searchable by `gen_ai.conversation.id` and separated by `claude`, `codex`, `cursor`, or `copilot` service name.
+Each thirdeye session becomes one Logfire trace, searchable by `gen_ai.conversation.id` and separated by `service_name` (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, or `grok`).
 
 ```mermaid
 graph TD
-  S[session] --> T[agent-turn]
-  T --> L[chat model]
-  L --> C[tool: name]
-  T --> P[permission_request: tool]
-  T --> A[agent-turn subagent]
-  A --> AL[chat model]
-  AL --> AC[tool: name]
+  S["session"] --> T["invoke_agent"]
+  T --> L["chat model"]
+  L --> C["tool: name"]
+  T --> P["permission_request: tool"]
+  T --> R["reasoning / interaction: kind"]
+  T --> A["invoke_agent (subagent)"]
+  A --> AL["chat model"]
+  AL --> AC["tool: name"]
 ```
 
-- `session` is a stable root shared by turns exported from separate hook processes.
-- `agent-turn` spans carry the user prompt, final response, turn status, and real timestamps.
-- `chat <model>` spans carry OpenTelemetry GenAI message, provider, model, and token-usage attributes.
-- Tool spans nest under the specific model call that requested them, with paired start/end times.
-- Permission requests sit directly under their turn as point-in-time spans.
-- Subagent turns nest recursively and preserve their own model and tool-call trees.
+- `session` is a deterministic root shared by turns exported from separate hook processes.
+- `invoke_agent` turn spans carry `gen_ai.operation.name = 'invoke_agent'`, `thirdeye.turn.id`, `thirdeye.turn.status`, user/assistant messages, real timestamps, and cumulative `gen_ai.aggregated_usage.*` totals.
+- `chat <model>` spans carry OpenTelemetry GenAI messages, provider, model, `gen_ai.usage.*` token counts, `operation.cost`, and `thirdeye.reasoning_effort` (when present).
+- `tool: <name>` spans nest under the specific model call that requested them, with paired start/end times and OTel `ERROR` status when a tool fails.
+- `permission_request: <tool>` spans sit directly under their turn with `thirdeye.permission.decision` (`approved` / `denied` / `undecided`).
+- `reasoning` and `interaction: <kind>` spans capture live mid-turn reasoning thoughts and interactions.
+- Subagent turns (`invoke_agent`) nest recursively under their dispatching turn or tool span and preserve their own model and tool-call trees.
 
-Claude Code can produce multiple model-call spans within one turn. Codex reconstructs its model calls and tool children from the completed rollout, deduplicating cumulative token reports before calculating usage. Cursor reconstructs generations from IDE or CLI hooks, pairing shell and MCP callbacks while recording file operations, generic tools, and completed subagents. Copilot derives turns from its local archive; its native nano-AI-unit billing is kept as a separate accounting kind rather than folded into an estimated USD model price.
+### Platform specifics
 
-Subagents dispatched in Cursor IDE and CLI sessions are exported beneath their dispatching `Task` span, including background, parallel, and nested children. Each child's tool calls are attributed to it by the child hook generation derived from its `Task` call identity — never by timing, nearest-turn heuristics, or tool-completion order.
+- **Claude Code**: Emits live mid-turn spans, links permission requests to their triggering tool call and decision, marks failed tools with OTel `ERROR`, and captures nested subagents.
+- **Codex**: Reconstructs model calls and tool children from the completed rollout, extracts nested tool calls inside Codex code-mode scripts, deduplicates subagent sessions, and strips synthetic prompt wrappers.
+- **Cursor**: Reconstructs local IDE/CLI turns and `Task` subagent trees (including background, parallel, and nested children), deduplicates identical reasoning spans, and reconciles Cloud Agent REST/SSE runs and Team/Enterprise Admin billing (`cursor.billing.*`).
+- **GitHub Copilot**: Derives turns from its immutable local archive and preserves native nano-AI-unit billing (`thirdeye.accounting.billing.kind = 'copilot-native-unit'`) rather than estimating USD.
+- **Google Antigravity**: Streams live mid-turn spans, recovers full `transcript_full.jsonl` tool inputs/outputs, correlates `invoke_subagent` and `swarm` trees up to depth 4, and separates trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, etc.) into `thirdeye.reasoning_effort` so `genai-prices` prices base models accurately.
+- **Grok Build**: Streams live mid-turn spans under `grok-build[<model>]`, infers provider per model (`xai`, `anthropic`, `google`, `openai`), and records exact trusted `costUsdTicks / 1e10` as `operation.cost` and `thirdeye.cost_usd`.
 
-Each turn's `invoke_agent` span is named for the platform and the model it ran on, such as `claude-code[claude-opus-4-5]`. Logfire's Agents page groups solely on `gen_ai.agent.name`, so a bare platform name collapsed every model a CLI ever ran into one agent; qualifying the name registers each model as its own agent while the platform stays a shared prefix. A turn is attributed to the model it called most, ties going to the earliest call, so a small-model side call inside a large-model turn cannot relabel the whole invocation. Turns that record no calls fall back to the model in their attributes. Codex subagents stay unqualified, because their hook payload carries no model.
+### Agent naming on the Agents page
+
+Each `invoke_agent` span sets `gen_ai.agent.name` to the platform qualified by the dominant model it ran on, such as `claude-code[claude-opus-4-5]`, `antigravity[gemini-3.1-pro]`, or `grok-build[grok-4]`. Logfire's Agents page groups solely on `gen_ai.agent.name`, so qualifying the name registers each model as its own agent while keeping the platform as a shared prefix. A turn is attributed to whichever model it called most (ties going to the earliest call), so a small-model side call never relabels the whole invocation.
 
 ## Runtime behavior
 
-The hook never waits for Logfire. It writes a small local job and starts a detached worker, which builds and flushes the span tree in the background. A slow or unreachable endpoint therefore does not add network latency to agent tool calls.
+By default, hooks never wait on Logfire. They write a small local job and spawn a detached worker (`thirdeye.otel_worker`), which builds and flushes the span tree in the background. A slow or unreachable endpoint adds zero network latency to interactive agent tool calls.
 
-Each turn is claimed atomically so duplicate or replayed hooks do not export the same tree twice. Failed exports release the claim so a later retry can recover. Logfire errors are written to thirdeye's capture error log and are never emitted as hook output.
+In ephemeral Cloud Agent VMs or short-lived bot processes, set `THIRDEYE_OTEL_SYNC=1` so the worker flushes synchronously before the hook returns.
+
+Each turn is claimed atomically so duplicate or replayed hooks do not export the same tree twice. Failed exports release the claim so a later retry can recover. Logfire errors are written to `<thirdeye_home>/logs/usage-errors.jsonl` and are never emitted as hook output.
 
 ## Privacy and scrubbing
 
-Enabling Logfire sends captured prompts, responses, tool inputs/results, and span attributes to the Logfire project associated with the saved write token. Leave it disabled if traces must remain exclusively local.
+Enabling Logfire sends captured prompts, responses, tool inputs/results, reasoning content, and span attributes to the Logfire project associated with the saved write token. Leave it disabled if traces must remain exclusively local.
 
-Logfire's default secret scrubbing remains active. thirdeye exempts only the default match for the literal word `session`, because that word commonly appears in legitimate agent content and paths.
+thirdeye disables the Logfire SDK's default secret scrubbing (`scrubbing=False`) during export so coding-agent tool outputs, diffs, and git commits (which routinely contain words like `auth`, `session`, or `api_key`) are not unexpectedly redacted. Because payloads arrive unmodified as captured, treat exported traces as sensitive telemetry — anything an agent reads or writes (such as API keys in a config file it edits) will appear in Logfire.
 
 ## Troubleshooting
 
 - **`package installed : False`.** Reinstall with `pip install --upgrade --force-reinstall thrdi` in the same environment that provides `thirdeye` — Logfire support ships with every installation.
-- **`active : False`.** Export is active only when the package is installed, export is enabled, and a token is saved.
-- **A turn does not appear immediately.** Export begins after a turn is completed or interrupted, and the detached worker may take a moment to flush.
-- **Export failures.** Run `thirdeye usage errors` to inspect the capture audit log without exposing failures to the agent hook.
+- **`active : False`.** Export is active only when the package is installed, export is enabled, and a token is saved (or `THIRDEYE_LOGFIRE_TOKEN` is set).
+- **A turn does not appear immediately.** Export begins during or at the end of a turn, and the detached worker may take a moment to flush. For short-lived headless containers, set `THIRDEYE_OTEL_SYNC=1`.
+- **Export failures.** Run `thirdeye usage errors` to inspect `<thirdeye_home>/logs/usage-errors.jsonl` without exposing failures to the agent hook.
