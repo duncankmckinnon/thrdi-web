@@ -19,7 +19,7 @@ export async function GET() {
 
 > Local-first observability CLI for Claude Code, Codex, Cursor, GitHub Copilot, Google Antigravity, and Grok Build — from workstations to headless VMs and Cloud Agents, with live export to Pydantic Logfire.
 
-thirdeye (\`thrdi\` on PyPI, \`thirdeye\` on Homebrew) captures Claude Code, Codex, Cursor (local IDE/CLI and Cloud Agents), GitHub Copilot, Google Antigravity (App, IDE, and \`agy\` CLI), and Grok Build (\`grok\` CLI, persistent bot VMs, and Cloud Agents) into a unified, searchable history stored at \`~/.thirdeye/\`. Local storage is the default. The browser UI and Pydantic Logfire export ship with every installation — no optional extras to install.
+thirdeye (\`thrdi\` on PyPI, \`thirdeye\` on Homebrew) captures Claude Code, Codex, Cursor (local IDE/CLI and Cloud Agents), GitHub Copilot, Google Antigravity (IDE and CLI), and Grok Build (IDE, CLI, persistent bot VMs, and Cloud Agents) into a unified, searchable history stored at \`~/.thirdeye/\`. Local storage is the default. The browser UI and Pydantic Logfire export ship with every installation — no optional extras to install.
 
 In addition to local workstation hooks, thirdeye supports headless Linux VMs (\`THIRDEYE_LOGFIRE_TOKEN\` + \`THIRDEYE_OTEL_SYNC=1\`), fail-open Cloud Agent in-VM project hooks (\`.grok/hooks/\` and \`.cursor/hooks.json\` with \`uv\` bootstrapping), and an OS-managed background watcher (\`launchd\`, \`systemd --user\`, or Windows Task Scheduler) for REST/SSE Cloud sync and Team/Enterprise Admin billing reconciliation.
 

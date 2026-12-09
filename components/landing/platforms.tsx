@@ -65,7 +65,7 @@ const platformCards: PlatformCard[] = [
   {
     id: "antigravity",
     name: "Google Antigravity",
-    surfaces: "App · IDE · agy CLI",
+    surfaces: "IDE · CLI",
     description:
       "Native plugin with full transcript recovery, live mid-turn spans, invoke_subagent/swarm trees, and reasoning-effort pricing.",
     command: "thirdeye add --antigravity",
@@ -76,7 +76,7 @@ const platformCards: PlatformCard[] = [
   {
     id: "grok",
     name: "Grok Build",
-    surfaces: "CLI · VM · Cloud",
+    surfaces: "IDE · CLI · VM · Cloud",
     description:
       "13 passive hooks, exact costUsdTicks USD pricing, multi-provider attribution, persistent bot VMs, and Cloud Agent watchers.",
     command: "thirdeye add --grok",
