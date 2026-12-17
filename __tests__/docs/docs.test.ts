@@ -7,12 +7,12 @@ import { getAllDocs, getDocSlugs } from "@/lib/docs";
 const DOCS_DIR = path.join(process.cwd(), "content", "docs");
 
 describe("docs content integrity", () => {
-  it("loads all 19 docs with valid metadata and parents", () => {
+  it("loads all 22 docs with valid metadata and parents", () => {
     const docs = getAllDocs();
     const slugs = new Set(getDocSlugs());
     const bySlug = new Map(docs.map((doc) => [doc.slug, doc]));
 
-    expect(docs).toHaveLength(19);
+    expect(docs).toHaveLength(22);
     for (const childSlug of [
       "claude",
       "codex",
@@ -20,6 +20,8 @@ describe("docs content integrity", () => {
       "copilot",
       "antigravity",
       "grok",
+      "opencode",
+      "pi",
       "cloud-and-headless",
     ]) {
       expect(bySlug.get(childSlug)?.parent).toBe("tracing");

@@ -71,6 +71,22 @@ const sessions: {
     events: 19,
     status: "closed",
   },
+  {
+    sid: "ses_4c7a",
+    platform: "opencode",
+    cwd: "cli-tools",
+    started: "2026-12-06 13:27",
+    events: 42,
+    status: "closed",
+  },
+  {
+    sid: "01a7c5e2",
+    platform: "pi",
+    cwd: "scripts",
+    started: "2026-12-06 10:52",
+    events: 27,
+    status: "closed",
+  },
 ];
 
 const savedViews = ["last 24h all", "cloud runs", "audit-tagged"];

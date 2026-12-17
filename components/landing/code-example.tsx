@@ -61,7 +61,7 @@ export function CodeExample() {
             <div className="overflow-hidden rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-bg-tertiary px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
-                  Search &amp; inspect across all 6 platforms
+                  Search &amp; inspect across every platform
                 </span>
               </div>
               <div className="overflow-x-auto whitespace-nowrap p-6 font-mono text-sm leading-relaxed">
@@ -71,8 +71,8 @@ export function CodeExample() {
                   <span className="text-brand-accent-tertiary">&quot;OAuth bug&quot;</span>{" "}
                   <span className="text-brand-text-primary">--tag review</span>
                 </div>
-                <div className="mt-2 text-brand-text-secondary">
-                  <span className="text-brand-text-primary">7</span> result(s) —{" "}
+                <div className="mt-2 whitespace-normal text-brand-text-secondary">
+                  <span className="text-brand-text-primary">9</span> result(s) —{" "}
                   <span className="text-brand-accent-secondary">claude</span>{" "}
                   <span className="text-brand-text-muted">(2)</span>,{" "}
                   <span className="text-brand-accent-secondary">codex</span>{" "}
@@ -84,6 +84,10 @@ export function CodeExample() {
                   <span className="text-brand-accent-secondary">antigravity</span>{" "}
                   <span className="text-brand-text-muted">(1)</span>,{" "}
                   <span className="text-brand-accent-secondary">grok</span>{" "}
+                  <span className="text-brand-text-muted">(1)</span>,{" "}
+                  <span className="text-brand-accent-secondary">opencode</span>{" "}
+                  <span className="text-brand-text-muted">(1)</span>,{" "}
+                  <span className="text-brand-accent-secondary">pi</span>{" "}
                   <span className="text-brand-text-muted">(1)</span>
                 </div>
 
@@ -202,7 +206,7 @@ export function CodeExample() {
             <div className="overflow-hidden rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-bg-tertiary px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
-                  Logfire MCP SQL across all 6 platforms
+                  Logfire MCP SQL across every platform
                 </span>
               </div>
               <pre className="overflow-x-auto p-6 font-mono text-xs leading-relaxed text-brand-text-secondary">
@@ -213,7 +217,8 @@ export function CodeExample() {
     FILTER (WHERE span_name LIKE 'chat %') AS usd_cost
 FROM records
 WHERE service_name IN (
-  'claude', 'codex', 'cursor', 'copilot', 'antigravity', 'grok'
+  'claude', 'codex', 'cursor', 'copilot',
+  'antigravity', 'grok', 'opencode', 'pi'
 )
 GROUP BY service_name
 ORDER BY usd_cost DESC

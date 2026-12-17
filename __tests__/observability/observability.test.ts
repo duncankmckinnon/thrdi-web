@@ -83,7 +83,7 @@ describe("Vercel observability & custom metrics", () => {
     expect(mockEnd).toHaveBeenCalledTimes(2);
   });
 
-  it("emits metrics and lists all six platforms from /llms.txt", async () => {
+  it("emits metrics and lists all eight platforms from /llms.txt", async () => {
     const res = await GET();
     expect(res.status).toBe(200);
     const body = await res.text();
@@ -94,6 +94,8 @@ describe("Vercel observability & custom metrics", () => {
       "GitHub Copilot",
       "Google Antigravity",
       "Grok Build",
+      "OpenCode",
+      "Pi",
     ]) {
       expect(body).toContain(name);
     }

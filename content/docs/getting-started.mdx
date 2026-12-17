@@ -1,10 +1,10 @@
 ---
 title: Getting Started
-description: Install thirdeye and capture your first agent session across six platforms, headless VMs, and Cloud Agents.
+description: Install thirdeye and capture your first session from any of eight coding agents, locally, on headless VMs, or in the cloud.
 order: 1
 ---
 
-> **Local-first by default.** Every trace, tag, and eval lives on your filesystem under `~/.thirdeye/`. Remote export is off unless you explicitly enable [Pydantic Logfire](/docs/logfire).
+> **Local-first by default.** Every trace, tag, and eval lives on your filesystem under `~/.thirdeye/`. Remote export is off unless you turn on [Pydantic Logfire](/docs/logfire) or an [OpenTelemetry endpoint](/docs/otel).
 
 ## Install
 
@@ -36,7 +36,7 @@ thirdeye --help
 
 ## Interactive setup
 
-Run the guided setup wizard to configure tracing, install bundled agent skills, optionally enable live Pydantic Logfire export, and optionally start the Cloud Agents background watcher in one flow:
+Run the guided setup wizard to configure tracing, agent skills, live export, and Cloud Agents in one flow:
 
 ```bash
 thirdeye setup
@@ -44,9 +44,9 @@ thirdeye setup
 
 The wizard walks through four steps:
 
-1. **Agent tracing** — choose which of the six supported platforms to configure (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`).
-2. **Agent skills** — symlink the bundled skills into `.claude/skills/`, `.codex/skills/`, `.grok/skills/`, `~/.gemini/config/plugins/thirdeye/skills/`, and `.agents/skills/` (when Cursor is selected or as the shared fallback).
-3. **Pydantic Logfire** — opt-in browser sign-in that mints and saves a project write token without pasting keys.
+1. **Agent tracing** — choose which agents to trace: Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, or Pi.
+2. **Agent skills** — symlink the bundled skills into `.claude/skills/`, `.codex/skills/`, `.grok/skills/`, `~/.gemini/config/plugins/thirdeye/skills/`, and `.agents/skills/` (for Cursor, OpenCode, and Pi, or as the shared fallback).
+3. **Live export** — send sessions to Pydantic Logfire (browser sign-in, no keys to paste), to any OpenTelemetry endpoint, to both, or nowhere.
 4. **Cloud Agents** — optionally save Grok Build / Cursor Cloud API keys and start the OS background watcher (`launchd`, `systemd --user`, or Windows Task Scheduler).
 
 ## Enable tracing
@@ -60,20 +60,37 @@ thirdeye add --cursor        # Cursor IDE and CLI
 thirdeye add --copilot       # GitHub Copilot
 thirdeye add --antigravity   # Google Antigravity
 thirdeye add --grok          # Grok Build
+thirdeye add --opencode      # OpenCode 1 and 2
+thirdeye add --pi            # Pi
 ```
 
-After the next agent run on that platform, a session will appear in `thirdeye list`. See [Tracing agents](/docs/tracing) for what each integration does under the hood, or [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for bot VMs and ephemeral Cloud containers.
+After the next agent run on that platform, a session will appear in `thirdeye list`. OpenCode and Pi need a restart first. See [Tracing agents](/docs/tracing) for what each integration does under the hood, or [Cloud Agents & Headless VMs](/docs/cloud-and-headless) for bot VMs and ephemeral Cloud containers.
 
 ### Supported interfaces
 
-| Platform | IDE | CLI | Headless / VM | Cloud |
+| Platform | CLI | IDE | App | Cloud |
 |---|---|---|---|---|
 | [Claude Code](/docs/claude) | ✅ | ✅ | ✅ | — |
 | [Codex](/docs/codex) | ✅ | ✅ | ✅ | — |
 | [Cursor](/docs/cursor) | ✅ | ✅ | ✅ | ✅ Hooks & API |
-| [Copilot](/docs/copilot) | — | ✅ | ✅ | — |
+| [Copilot](/docs/copilot) | ✅ | ✅ | — | ✅ Hooks |
 | [Google Antigravity](/docs/antigravity) | ✅ | ✅ | ✅ | — |
-| [Grok Build](/docs/grok) | ✅ | ✅ | ✅ Bot VM | ✅ Hooks & API |
+| [Grok Build](/docs/grok) | ✅ | ✅ | ✅ | ✅ Hooks & API |
+| [OpenCode](/docs/opencode) | ✅ | ✅ | ✅ | — |
+| [Pi](/docs/pi) | ✅ | — | — | — |
+
+CLI capture also works on headless machines. Copilot in VS Code and in the cloud each have [their own setup command](/docs/copilot).
+
+### Import earlier sessions
+
+OpenCode and Pi keep complete sessions on disk, so you can bring in the ones from before you installed thirdeye:
+
+```bash
+thirdeye opencode sync
+thirdeye pi sync
+```
+
+For Copilot CLI recordings, use `thirdeye copilot sync`.
 
 ## Read your first session
 
@@ -99,6 +116,8 @@ a3f2c8b1  [claude]       ~/code/thirdeye       open    events=47
 91e4d20a  [codex]        ~/code/workbench      closed  events=91
 7d12c9b3  [cursor]       ~/code/api-service    closed  events=38
 4e0f6b88  [copilot]      ~/code/docs-site      closed  events=19
+ses_4c7a  [opencode]     ~/code/cli-tools      closed  events=42
+01a7c5e2  [pi]           ~/code/scripts        closed  events=27
 
 $ thirdeye tail f2a9c4 -n 3
 ```
@@ -114,6 +133,8 @@ thirdeye remove --cursor
 thirdeye remove --copilot
 thirdeye remove --antigravity
 thirdeye remove --grok
+thirdeye remove --opencode
+thirdeye remove --pi
 ```
 
 Existing session data on disk is untouched — you can re-enable later and pick up where you left off.
@@ -121,9 +142,10 @@ Existing session data on disk is untouched — you can re-enable later and pick 
 ## What's next
 
 - **[Tracing agents](/docs/tracing)** — cross-platform capture overview, live mid-turn spans, and provenance checks.
-- **[Claude Code](/docs/claude)**, **[Codex](/docs/codex)**, **[Cursor](/docs/cursor)**, **[Copilot](/docs/copilot)**, **[Google Antigravity](/docs/antigravity)**, and **[Grok Build](/docs/grok)** — per-platform setup, hooks, and pricing details.
+- **[Claude Code](/docs/claude)**, **[Codex](/docs/codex)**, **[Cursor](/docs/cursor)**, **[Copilot](/docs/copilot)**, **[Google Antigravity](/docs/antigravity)**, **[Grok Build](/docs/grok)**, **[OpenCode](/docs/opencode)**, and **[Pi](/docs/pi)** — per-platform setup, hooks, and pricing details.
 - **[Cloud Agents & Headless VMs](/docs/cloud-and-headless)** — persistent bot VMs, `.grok/` / `.cursor/` project hooks, and OS background watchers.
 - **[Pydantic Logfire](/docs/logfire)** — stream live mid-turn and completed turn traces to Logfire.
+- **[OpenTelemetry export](/docs/otel)** — send the same traces to a Collector or any OTLP/HTTP backend.
 - **[Search & tags](/docs/search-tags)** — slice your history by content, tag, platform, or time.
 - **[Token usage & cost](/docs/usage-tokens)** — per-call input/output token rollups and cost pricing.
 - **[Evaluations & agent CLI](/docs/evals)** — grade recorded sessions with LLM-as-judge rubrics or run `thirdeye agent`.

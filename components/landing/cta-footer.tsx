@@ -17,13 +17,13 @@ export function CtaFooter() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-bg-primary via-brand-bg-secondary to-brand-bg-primary" />
 
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2 xl:max-w-6xl">
-        {/* Card 1 — Sync to Logfire */}
+        {/* Card 1 — Export */}
         <div className="flex flex-col items-center rounded-2xl border border-brand-bg-tertiary bg-brand-bg-secondary p-8 text-center">
           <h3 className="text-2xl font-bold text-brand-text-primary">
-            Sync to Logfire
+            Export your traces
           </h3>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
-            Sign in from the browser or supply THIRDEYE_LOGFIRE_TOKEN in headless VMs to stream live mid-turn and completed spans, then query them with Logfire MCP.
+            Sign in to Logfire from the browser and query your sessions over MCP, or send them to any OpenTelemetry endpoint with thirdeye otel.
           </p>
           <Command>thirdeye logfire enable</Command>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -39,6 +39,12 @@ export function CtaFooter() {
             >
               Logfire MCP
             </Link>
+            <Link
+              href="/docs/otel"
+              className="whitespace-nowrap rounded-lg border border-brand-bg-tertiary px-4 py-3 text-sm font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
+            >
+              OpenTelemetry
+            </Link>
           </div>
         </div>
 
@@ -48,7 +54,7 @@ export function CtaFooter() {
             Pair with workbench
           </h3>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
-            Dispatch parallel agents across all six platforms and persist WB_* metadata as local tags and wb.* Logfire span attributes.
+            Dispatch parallel agents across platforms and persist WB_* metadata as local tags and wb.* span attributes.
           </p>
           <Command>thirdeye capture-env set &apos;WB_*&apos;</Command>
           <Link
@@ -79,7 +85,7 @@ export function CtaFooter() {
             Open Thirdeye UI
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
-            Explore sessions across all six platforms, stream live SSE trees, dispatch batch evals, inspect usage charts, and manage settings locally.
+            Explore sessions from every agent, stream live SSE trees, dispatch batch evals, inspect usage charts, and manage settings locally.
           </p>
           <Command>thirdeye ui</Command>
           <div className="mt-6 w-full overflow-x-auto rounded-xl [&>div]:!m-0 [&>div]:min-w-[760px]">

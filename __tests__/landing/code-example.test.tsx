@@ -17,7 +17,7 @@ describe("CodeExample", () => {
     mockTrack.mockClear();
   });
 
-  it("shows all six platforms on the default Inspect & Evaluate tab", () => {
+  it("shows all eight platforms on the default Inspect & Evaluate tab", () => {
     render(<CodeExample />);
 
     expect(
@@ -31,6 +31,8 @@ describe("CodeExample", () => {
       "copilot",
       "antigravity",
       "grok",
+      "opencode",
+      "pi",
     ]) {
       expect(screen.getAllByText(platform).length).toBeGreaterThanOrEqual(1);
     }

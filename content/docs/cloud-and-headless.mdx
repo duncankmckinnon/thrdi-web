@@ -1,7 +1,7 @@
 ---
 title: Cloud & Headless VMs
-description: Trace ephemeral Cloud Agent VMs, persistent Linux bots, and Cursor or Grok Cloud runs via project hooks or an OS background watcher.
-order: 7
+description: Trace ephemeral Cloud Agent VMs, persistent Linux bots, and Cursor, Grok, or Copilot Cloud runs via project hooks or an OS background watcher.
+order: 9
 parent: tracing
 ---
 
@@ -17,6 +17,8 @@ Beyond interactive workstation sessions, thirdeye supports unattended Linux bot 
 | **4. Cloud Watcher** | Operator workstation or collector host | `thirdeye setup` or `thirdeye grok cloud enable` | Optional (`--no-export` skips Logfire) |
 
 Every `thirdeye grok ...` subcommand is also available under `thirdeye cursor ...` as an identical alias.
+
+This page covers Grok Build and Cursor. For GitHub's Copilot Coding Agent, see [Copilot Coding Agent](/docs/copilot#copilot-coding-agent).
 
 ## Headless and persistent Linux VMs
 
@@ -35,6 +37,8 @@ export THIRDEYE_OTEL_SYNC=1
 ```
 
 When `THIRDEYE_LOGFIRE_TOKEN` (or `<thirdeye_home>/config.yaml`) is present, completed turns export without interactive OAuth. Setting `THIRDEYE_OTEL_SYNC=1` flushes OTel spans synchronously before each hook exits (bounded by `THIRDEYE_OTEL_SYNC_TIMEOUT_MS`, default `3000` ms) so short-lived processes never exit before background export completes.
+
+To export somewhere other than Logfire, set `THIRDEYE_OTEL_ENDPOINT` (and `THIRDEYE_OTEL_HEADERS` if it needs a key) instead of, or as well as, the Logfire token. See [OpenTelemetry export](/docs/otel#environment-variables).
 
 Verify inside the VM environment:
 

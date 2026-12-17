@@ -31,9 +31,9 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
         <path d="M14 12h6" />
       </svg>
     ),
-    title: "Live OTel & Logfire traces",
+    title: "Logfire or any OTel backend",
     description:
-      "Detached workers stream live mid-turn chat and tool spans with deterministic IDs into nested invoke_agent trees without slowing hooks.",
+      "Stream nested traces to Pydantic Logfire, an OpenTelemetry Collector, or several endpoints at once, each with its own agents and content level.",
   },
   {
     icon: (
@@ -46,7 +46,7 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
     ),
     title: "Exact cost & token accounting",
     description:
-      "Per-call JSONL + SQLite index with genai-prices effort separation, Grok costUsdTicks, Cursor Admin billing, and Copilot native units.",
+      "Per-call JSONL + SQLite index with genai-prices effort separation, Grok, OpenCode, and Pi recorded costs, Cursor Admin billing, and Copilot native units.",
   },
   {
     icon: (

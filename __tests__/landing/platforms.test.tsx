@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SupportedPlatforms } from "@/components/landing/platforms";
 
 describe("SupportedPlatforms", () => {
-  it("renders all six supported platforms and their add commands", () => {
+  it("renders all eight supported platforms and their add commands", () => {
     render(<SupportedPlatforms />);
 
     for (const heading of [
@@ -14,6 +14,8 @@ describe("SupportedPlatforms", () => {
       "GitHub Copilot",
       "Google Antigravity",
       "Grok Build",
+      "OpenCode",
+      "Pi",
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
@@ -25,6 +27,8 @@ describe("SupportedPlatforms", () => {
       "thirdeye add --copilot",
       "thirdeye add --antigravity",
       "thirdeye add --grok",
+      "thirdeye add --opencode",
+      "thirdeye add --pi",
     ]) {
       expect(screen.getByText(cmd)).toBeInTheDocument();
     }

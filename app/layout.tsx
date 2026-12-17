@@ -23,7 +23,7 @@ export const viewport = {
 };
 
 const siteDescription =
-  "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, and Grok Build — from workstations to headless VMs and Cloud Agents, with live Pydantic Logfire export.";
+  "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, and Pi — on your machine, headless VMs, and Cloud Agents, with live export to Logfire or any OpenTelemetry backend.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://thrdi.com"),
@@ -47,6 +47,8 @@ export const metadata: Metadata = {
     "Antigravity traces",
     "Google Antigravity",
     "Grok Build traces",
+    "OpenCode traces",
+    "Pi coding agent traces",
     "headless agent tracing",
     "Pydantic Logfire",
     "OpenTelemetry",

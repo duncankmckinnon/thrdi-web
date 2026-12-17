@@ -1,0 +1,70 @@
+---
+title: OpenCode
+description: Capture OpenCode 1 and 2 sessions with one plugin, and import the sessions you already have.
+order: 7
+parent: tracing
+---
+
+thirdeye captures **OpenCode** sessions from the CLI, IDE, and app. One plugin works in both OpenCode 1 and OpenCode 2.
+
+## Install
+
+```bash
+thirdeye add --opencode
+```
+
+Restart OpenCode afterward. OpenCode 1 downloads its plugin support the first time it finds any plugin, so that one start can take about 30 seconds.
+
+## How capture works
+
+`thirdeye add --opencode` writes a single file, `~/.config/opencode/plugins/thirdeye.js`. The plugin only tells thirdeye that a session has moved. thirdeye then reads the session from OpenCode's own database, read-only, and adds whatever its local store does not have yet.
+
+| File | Default location | Override |
+|---|---|---|
+| Plugin | `~/.config/opencode/plugins/thirdeye.js` | `OPENCODE_CONFIG_DIR` or `XDG_CONFIG_HOME` |
+| Database | `~/.local/share/opencode/opencode.db` | `OPENCODE_DB` or `XDG_DATA_HOME` |
+
+Upgrading from OpenCode 1 to 2 keeps the same session, message, and tool call ids, so captured sessions are not duplicated.
+
+## Import existing sessions
+
+`sync` brings in sessions from before you installed thirdeye:
+
+```bash
+thirdeye opencode sync               # every session
+thirdeye opencode sync --since 7d    # only recently updated sessions
+thirdeye opencode sync ses_abc123    # one session
+thirdeye opencode sync --export      # also export the imported turns
+```
+
+It is safe to repeat: only events that are not in the local store are added. Use `--database PATH` to read a database from somewhere else.
+
+Imported history stays on your machine unless you pass `--export`. Turns imported without it are not exported by a later sync, so pass `--export` on the first import if you want that history in [Logfire](/docs/logfire) or another [OpenTelemetry backend](/docs/otel).
+
+## What is captured
+
+- **Turns**: prompts, replies, reasoning, and the status each turn ended with. In the event log, `assistant_step` is one model response and `assistant_message` closes the turn.
+- **Tool calls**: arguments, results, errors, and timing.
+- **Subagents**: each one is its own thirdeye session, with `parent_session_id` in its metadata. In an exported trace it appears under the tool call that launched it.
+- **Compaction**: recorded as its own model call, with its tokens.
+- **Tokens and cost**: token counts include cache reads, cache writes, and reasoning. When OpenCode records a price, thirdeye exports it as `operation.cost`.
+
+OpenCode does not attach the tokens it spends naming a session to any message, so those are not part of thirdeye's totals.
+
+Completed turns are exported when they end, under `gen_ai.agent.name = "opencode[<model>]"`.
+
+## Bundled skills
+
+```bash
+thirdeye skills add   # -> .agents/skills/
+```
+
+## Verify and detach
+
+```bash
+thirdeye list --platform opencode --tree
+thirdeye usage --platform opencode
+thirdeye remove --opencode
+```
+
+`remove --opencode` deletes the plugin file and keeps captured sessions under `~/.thirdeye/traces/opencode/`.

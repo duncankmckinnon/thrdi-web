@@ -1,25 +1,67 @@
 ---
 title: GitHub Copilot
-description: Archive-first V1-to-V2 capture, reconciliation, conservative attribution, and native billing for GitHub Copilot.
+description: Capture Copilot CLI, VS Code Copilot Chat, and the Copilot Coding Agent, with native billing and a background watcher.
 order: 4
 parent: tracing
 ---
 
-thirdeye captures local **GitHub Copilot** sessions using an archive-first, durable capture architecture designed to preserve source records even if Copilot cleans up its own state files later.
+thirdeye captures **GitHub Copilot** in three places, each with its own setup command:
 
-> **Scope note:** Copilot integration targets local GitHub Copilot CLI recordings (`$COPILOT_HOME`, defaulting to `~/.copilot`). It does not claim support for native VS Code Copilot Chat, Copilot cloud history, or using Copilot as an `eval` / Ask backend.
+| Where | Command |
+|---|---|
+| Copilot CLI | `thirdeye add --copilot` |
+| VS Code Copilot Chat | `thirdeye copilot vscode install` |
+| Copilot Coding Agent (cloud) | `thirdeye copilot cloud init` |
 
-## Install
+## Copilot CLI
 
 ```bash
 thirdeye add --copilot
 ```
 
-This writes user-level hooks to `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`).
+This writes user-level hooks to `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`). CLI capture is archive-first: thirdeye keeps its own copy of the source records, even if Copilot later cleans up its files.
+
+## VS Code Copilot Chat
+
+```bash
+thirdeye copilot vscode install   # turn on Copilot Chat's trace file in VS Code settings
+thirdeye copilot vscode sync      # bring new spans into thirdeye
+thirdeye copilot vscode status    # check the settings and trace file
+thirdeye copilot vscode remove    # undo the settings change
+```
+
+`install` sets `github.copilot.chat.otel.*` in your VS Code user settings, so Copilot Chat writes its traces to a local file. Pass `--no-content` to leave prompts and replies out of that file, or `--variant "Code - Insiders"` for VS Code Insiders. Captured sessions are tagged `vscode`.
+
+`sync` also exports new turns when export is on; pass `--no-export` to keep them local. The [background watcher](#background-watcher) runs `sync` for you.
+
+## Copilot Coding Agent
+
+```bash
+thirdeye copilot cloud init --with-workflow
+```
+
+Run this in a repository, then commit the files it creates:
+
+- `.github/hooks/thirdeye.json` and `.github/hooks/thirdeye_hook.sh` — the hooks and a small shell wrapper.
+- `.github/workflows/copilot-setup-steps.yml` (`--with-workflow`) — installs thirdeye in the agent's environment and passes it a `THIRDEYE_LOGFIRE_TOKEN` repository secret.
+
+Cloud sessions are tagged `cloud`, and their spans are sent before the environment shuts down. On your own machine, these repository hooks step aside when your user-level Copilot hooks are installed, so nothing is recorded twice.
+
+Use `--project-dir PATH` for another repository. `thirdeye copilot cloud status` shows what is installed and `thirdeye copilot cloud remove` removes it.
+
+## Background watcher
+
+```bash
+thirdeye copilot enable --with-vscode   # start it, and set up VS Code too
+thirdeye copilot status
+thirdeye copilot disable
+```
+
+The watcher keeps CLI and VS Code capture up to date without a terminal open. It runs as a `launchd` agent on macOS, a `systemd --user` unit on Linux, or a Task Scheduler entry on Windows, and checks every 2 seconds (`--interval`).
 
 ## Archive-first V1 to V2 model
 
-Copilot capture separates immutable source archiving (**V1**) from derived turn/usage projections (**V2**):
+CLI capture separates immutable source archiving (**V1**) from derived turn/usage projections (**V2**):
 
 - **V1 raw archive**: Reads only `session-state/**/events.jsonl`, `workspace.yaml`, and `session-store.db` (`sessions`, `turns`, `assistant_usage_events`) inside the selected Copilot home — never credentials or token-bearing configs. Stores immutable envelopes (`copilot_transcript`, `copilot_database`, `copilot_hook`, `copilot_metadata`) with source locators and observation times.
 - **V2 derived projections**: Reconstructs main turns, nested child-agent subtrees, `usage.jsonl` sidecars, and export-eligibility boundaries from the retained V1 archive. Because V2 reads the retained archive rather than live Copilot files, you can rebuild derived indexes anytime without re-running Copilot:
@@ -55,13 +97,13 @@ thirdeye copilot status [--source-home PATH]
 # One-shot import from $COPILOT_HOME / ~/.copilot (refreshes local projections only)
 thirdeye copilot sync [--source-home PATH] [--session-id ID]
 
-# Poll $COPILOT_HOME continuously in the foreground (not started by add/setup)
-thirdeye copilot watch [--source-home PATH] [--interval 1.0]
+# Poll continuously in the foreground instead of using the background watcher
+thirdeye copilot watch [--source-home PATH] [--interval 1.0] [--otel-file PATH]
 ```
 
 `--source-home` resolution order is `--source-home`, then `COPILOT_HOME`, then `~/.copilot`.
 
-By default, plain `thirdeye copilot sync` and `thirdeye copilot reconcile` refresh **local projections only** without queueing historical sessions for Logfire export. To opt already-completed archived history into [Pydantic Logfire](/docs/logfire) export, pass `--export` explicitly:
+By default, plain `thirdeye copilot sync` and `thirdeye copilot reconcile` refresh **local projections only** without exporting historical sessions. To also export completed archived history to [Logfire](/docs/logfire) or an [OpenTelemetry endpoint](/docs/otel), pass `--export` explicitly:
 
 ```bash
 thirdeye copilot sync --export
@@ -75,5 +117,7 @@ thirdeye copilot status
 thirdeye list --platform copilot --tree
 thirdeye remove --copilot
 ```
+
+Copilot sessions can be evaluated like any other, but Copilot itself cannot be the judge for `thirdeye eval` or the Ask panel.
 
 `remove --copilot` removes `$COPILOT_HOME/hooks/thirdeye.json` while keeping retained V1 archives and V2 projections under `~/.thirdeye/traces/copilot/` intact.

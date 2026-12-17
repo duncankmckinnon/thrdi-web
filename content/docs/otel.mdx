@@ -1,0 +1,95 @@
+---
+title: OpenTelemetry export
+description: Send sessions to an OpenTelemetry Collector or any OTLP/HTTP backend, with or without Logfire.
+order: 3.5
+---
+
+`thirdeye otel` sends captured sessions to any endpoint that accepts **OTLP over HTTP with protobuf**: an OpenTelemetry Collector, or an observability backend that takes OTLP directly. It works alongside [Pydantic Logfire](/docs/logfire) or on its own, and is off by default.
+
+Use the HTTP endpoint (usually port 4318). gRPC endpoints (usually port 4317) are not supported.
+
+## Enable export
+
+```bash
+thirdeye otel enable --endpoint http://localhost:4318
+thirdeye otel test
+```
+
+`test` sends one span and reports the endpoint's answer. Turns completed after you enable export are sent; the local store stays the source of truth.
+
+[`thirdeye setup`](/docs/getting-started#interactive-setup) offers the same choices as menus: the URL, authentication, agents, content, and attributes. It sends a test span before saving.
+
+## Commands
+
+```bash
+thirdeye otel enable --endpoint URL   # add or change an endpoint
+thirdeye otel test                    # check that it accepts spans
+thirdeye otel status                  # show settings and the last failure
+thirdeye otel disable                 # turn export off, keep the settings
+thirdeye otel remove default          # delete an endpoint and its headers
+```
+
+`test` and `disable` cover every endpoint unless you pass `--name`.
+
+## Options
+
+Run `thirdeye otel enable` again to change one option. Anything you leave out keeps its saved value.
+
+| Option | Effect |
+|---|---|
+| `--name NAME` | Which endpoint to add or change. Default `default`. |
+| `--endpoint URL` | Where to send. `/v1/traces` is added if missing. |
+| `--header NAME=VALUE` | Request header, usually an API key. Repeatable. |
+| `--platform NAME` | Only send this agent's sessions. Repeatable. `all` resets it. |
+| `--content full` | Send prompts, replies, and tool data. The default. |
+| `--content metadata` | Send models, tokens, cost, and timing only. |
+| `--attribute NAME=VALUE` | Resource attribute on every span. Repeatable. |
+
+- Passing `--header` or `--attribute` replaces the whole saved set.
+- Give `--header` only a name, such as `--header x-api-key`, to type the value without showing it.
+- `service.name` defaults to the agent, such as `claude`.
+
+Headers are saved in `~/.thirdeye/config.yaml`, readable only by you on macOS and Linux. Changing the endpoint drops its saved headers, so one backend's key is never sent to another.
+
+## Full content or metadata only
+
+**`full`** sends prompts, replies, and tool arguments and results as captured, without redaction.
+
+**`metadata`** sends models, tool names, token counts, cost, timing, status, session and turn ids, the repository name, other numeric values, and any variables you chose with `thirdeye capture-env`. Prompts, replies, tool data, error text, and working directories are left out.
+
+## Several endpoints
+
+Give each extra endpoint a name. Each has its own headers, agents, content level, and attributes. For example, keep full content on your machine and send a team only the metadata from Claude Code:
+
+```bash
+thirdeye otel enable --endpoint http://localhost:4318
+thirdeye otel enable --name team --endpoint https://collector.example \
+  --header x-api-key --content metadata --platform claude
+```
+
+## Environment variables
+
+Use these on machines without a saved configuration. They describe the endpoint named `default` and override its saved settings.
+
+| Variable | Meaning |
+|---|---|
+| `THIRDEYE_OTEL_ENDPOINT` | Endpoint. Setting it also turns export on. |
+| `THIRDEYE_OTEL_HEADERS` | `name=value,name2=value2`, with special characters percent-encoded. |
+| `THIRDEYE_OTEL_CONTENT` | `full` or `metadata`. |
+| `THIRDEYE_OTEL_ENABLED` | `1` or `0`. `0` turns off every OpenTelemetry endpoint. |
+
+In a VM that is destroyed when the agent stops, also set `THIRDEYE_OTEL_SYNC=1` so spans are sent first. `THIRDEYE_OTEL_SYNC_TIMEOUT_MS` (default `3000`) bounds that wait across all destinations. See [Cloud & Headless VMs](/docs/cloud-and-headless).
+
+The standard `OTEL_*` variables are ignored, because in an agent's shell they describe the project being worked on. The exception is `OTEL_SDK_DISABLED`, which stops this export.
+
+## What you get
+
+The trace is the same one Logfire receives: a `session` span, an `invoke_agent` span per turn, a `chat` span per model call, and a `tool:` span per tool call, using the OpenTelemetry GenAI attribute names. Cost is in `operation.cost`. See [Trace shape](/docs/logfire#trace-shape) for the full tree.
+
+## Troubleshooting
+
+1. `thirdeye otel test` reports the endpoint's own answer, such as `HTTP 401`.
+2. `thirdeye otel status` shows the last failed export to each endpoint.
+3. `thirdeye list` shows whether the session was captured at all.
+
+Short outages are retried for a few seconds. After that the turn is dropped from the export, never from the local store.

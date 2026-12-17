@@ -9,7 +9,7 @@ import { CtaFooter } from "@/components/landing/cta-footer";
 export const metadata: Metadata = {
   title: "thirdeye — Trace every agent session, locally",
   description:
-    "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, and Grok Build — from workstations to headless VMs and Cloud Agents, with live Pydantic Logfire export.",
+    "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, and Pi — on your machine, headless VMs, and Cloud Agents, with live export to Logfire or any OpenTelemetry backend.",
 };
 
 export default function LandingPage() {

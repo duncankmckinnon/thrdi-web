@@ -79,8 +79,8 @@ Give the agent the project name, time range, and the decision you are trying to 
 
 ```text
 In the agent-tracing Logfire project, compare Claude Code, Codex, Cursor,
-Copilot, Antigravity, and Grok Build over the last seven days. Show completed
-and interrupted turns, p50/p95 turn duration, input/output tokens, cost, and
+Copilot, Antigravity, Grok Build, OpenCode, and Pi over the last seven days.
+Show completed and interrupted turns, p50/p95 turn duration, input/output tokens, cost, and
 the tools with the highest failure rates. Inspect the Logfire schema first, keep
 every query bounded, and link the most important traces. Do not change
 dashboards or alerts.
@@ -98,7 +98,7 @@ Ask for a read-only investigation when you do not want the agent to change dashb
 
 ## SQL patterns for thirdeye traces
 
-The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, or `grok`) and names turn spans `invoke_agent` (legacy pre-upgrade traces used `agent-turn`).
+The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, or `pi`) and names turn spans `invoke_agent` (legacy pre-upgrade traces used `agent-turn`).
 
 ### Recent turns
 

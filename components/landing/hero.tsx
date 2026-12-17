@@ -9,8 +9,10 @@ const platforms = [
   { id: "codex", name: "Codex", href: "/docs/codex" },
   { id: "cursor", name: "Cursor + Cloud", href: "/docs/cursor" },
   { id: "copilot", name: "Copilot", href: "/docs/copilot" },
-  { id: "antigravity", name: "Antigravity", href: "/docs/antigravity", isNew: true },
-  { id: "grok", name: "Grok Build", href: "/docs/grok", isNew: true },
+  { id: "antigravity", name: "Antigravity", href: "/docs/antigravity" },
+  { id: "grok", name: "Grok Build", href: "/docs/grok" },
+  { id: "opencode", name: "OpenCode", href: "/docs/opencode", isNew: true },
+  { id: "pi", name: "Pi", href: "/docs/pi", isNew: true },
 ];
 
 export function Hero() {
