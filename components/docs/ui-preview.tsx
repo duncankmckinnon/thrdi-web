@@ -50,7 +50,7 @@ const sessions: {
   {
     sid: "91e4d20a",
     platform: "codex",
-    cwd: "workbench",
+    cwd: "billing-api",
     started: "2026-12-08 11:03",
     events: 91,
     status: "closed",
@@ -345,7 +345,7 @@ export function UIPreview() {
             <input
               type="text"
               placeholder="describe what you want…"
-              defaultValue="long-lasting claude runs about workbench plans this week"
+              defaultValue="long-lasting claude runs about the auth refactor this week"
               readOnly
               style={{ ...inputStyle, width: "100%" }}
             />

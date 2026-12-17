@@ -78,7 +78,7 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
     ),
     title: "Search, tags & agent skills",
     description:
-      "Cross-platform search, persistent capture-env for WB_* workbench tags, and five bundled skills symlinked into every agent harness.",
+      "Cross-platform search, tags from your own environment variables, and five bundled skills symlinked into every agent harness.",
   },
 ];
 

@@ -31,13 +31,8 @@ const columns = [
     ],
   },
   {
-    title: "Family",
+    title: "More",
     links: [
-      {
-        label: "workbench",
-        href: "https://wbcli.com",
-        external: true,
-      },
       {
         label: "GitHub Issues",
         href: "https://github.com/duncankmckinnon/thirdeye/issues",

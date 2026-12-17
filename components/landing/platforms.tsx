@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CopyButton } from "@/components/shared/copy-button";
 import { TrackedLink } from "@/components/shared/tracked-link";
 
@@ -108,24 +107,6 @@ const platformCards: PlatformCard[] = [
   },
 ];
 
-const deploymentModes = [
-  {
-    title: "Local Workstations",
-    detail:
-      "macOS, Linux, and Windows. Hooks write to ~/.thirdeye/ with detached background export so tool calls never block.",
-  },
-  {
-    title: "Headless & Persistent VMs",
-    detail:
-      "Set a Logfire token or an OpenTelemetry endpoint, plus THIRDEYE_OTEL_SYNC=1, for unattended bot VMs and CI runners.",
-  },
-  {
-    title: "Cloud Agents",
-    detail:
-      "Commit project hooks for Grok Build, Cursor, or the Copilot Coding Agent, or follow Grok and Cursor runs with a background watcher.",
-  },
-];
-
 export function SupportedPlatforms() {
   return (
     <section id="platforms" className="px-6 py-24 lg:px-8">
@@ -198,41 +179,6 @@ export function SupportedPlatforms() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mt-12 rounded-2xl border border-brand-bg-tertiary bg-brand-bg-primary/70 p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="text-lg font-semibold text-brand-text-primary">
-                Built for local, headless, and cloud
-              </h3>
-              <p className="mt-1 text-sm text-brand-text-secondary">
-                Choose in-VM hooks, OS-supervised background sync, or zero-config local capture.
-              </p>
-            </div>
-            <Link
-              href="/docs/cloud-and-headless"
-              className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-4 py-2 text-xs font-semibold text-brand-accent-tertiary transition-colors hover:border-brand-accent-secondary hover:bg-brand-accent-secondary/10"
-            >
-              Cloud &amp; Headless Guide
-            </Link>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {deploymentModes.map((mode) => (
-              <div
-                key={mode.title}
-                className="rounded-xl border border-brand-bg-tertiary/80 bg-brand-bg-secondary/60 p-4"
-              >
-                <h4 className="whitespace-nowrap text-sm font-semibold text-brand-text-primary">
-                  {mode.title}
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-brand-text-secondary">
-                  {mode.detail}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>

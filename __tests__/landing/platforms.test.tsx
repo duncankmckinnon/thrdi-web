@@ -33,16 +33,4 @@ describe("SupportedPlatforms", () => {
       expect(screen.getByText(cmd)).toBeInTheDocument();
     }
   });
-
-  it("renders the three deployment mode blocks", () => {
-    render(<SupportedPlatforms />);
-
-    for (const mode of [
-      "Local Workstations",
-      "Headless & Persistent VMs",
-      "Cloud Agents",
-    ]) {
-      expect(screen.getByRole("heading", { name: mode })).toBeInTheDocument();
-    }
-  });
 });
