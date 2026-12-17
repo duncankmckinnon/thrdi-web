@@ -9,10 +9,10 @@ describe("SupportedPlatforms", () => {
 
     for (const heading of [
       "Claude Code",
-      "OpenAI Codex",
+      "Codex",
       "Cursor",
-      "GitHub Copilot",
-      "Google Antigravity",
+      "Copilot",
+      "Antigravity",
       "Grok Build",
       "OpenCode",
       "Pi",

@@ -1,6 +1,6 @@
 ---
 title: Tracing agents
-description: Attach thirdeye to Claude Code, Codex, Cursor, GitHub Copilot, Google Antigravity, Grok Build, OpenCode, or Pi and capture structured turns.
+description: Attach thirdeye to Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, or Pi and capture structured turns.
 order: 2
 ---
 
@@ -18,7 +18,7 @@ Enable any of these with `thirdeye add --<platform>`. Each one is idempotent and
 | **[Codex](/docs/codex)** | `thirdeye add --codex` | Writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Fuses hook events with rollout JSONL, nested code-mode tool calls, and deduplicated subagents. Pass `--force` only to replace an existing `notify` program. |
 | **[Cursor](/docs/cursor)** | `thirdeye add --cursor` | Writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI (`preToolUse`, `subagentStart`, `subagentStop`, background/parallel `Task` trees, deduplicated interactions). Also supports Cloud Agent project hooks and REST/SSE sync. |
 | **[Copilot](/docs/copilot)** | `thirdeye add --copilot` | Writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`). Archive-first capture of the CLI, with native nano-AI-unit accounting. VS Code Copilot Chat and the Copilot Coding Agent have their own setup commands. |
-| **[Google Antigravity](/docs/antigravity)** | `thirdeye add --antigravity` | Installs a native local plugin at `~/.gemini/config/plugins/thirdeye/` covering Antigravity App, IDE, and `agy` CLI. Recovers `transcript_full.jsonl`, streams live spans, correlates `invoke_subagent`/`swarm` trees, and splits reasoning effort for accurate pricing. |
+| **[Antigravity](/docs/antigravity)** | `thirdeye add --antigravity` | Installs a native local plugin at `~/.gemini/config/plugins/thirdeye/` covering Antigravity App, IDE, and `agy` CLI. Recovers `transcript_full.jsonl`, streams live spans, correlates `invoke_subagent`/`swarm` trees, and splits reasoning effort for accurate pricing. |
 | **[Grok Build](/docs/grok)** | `thirdeye add --grok` | Writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`) with 13 passive hooks. Correlates `updates.jsonl` and `summary.json`, records exact `costUsdTicks / 1e10` USD cost, and supports bot VMs and Cloud Agents. |
 | **[OpenCode](/docs/opencode)** | `thirdeye add --opencode` | Writes a plugin, `~/.config/opencode/plugins/thirdeye.js`, for OpenCode 1 and 2. Reads turns, subagents, usage, and cost from OpenCode's database, and can import earlier sessions. |
 | **[Pi](/docs/pi)** | `thirdeye add --pi` | Writes an extension, `~/.pi/agent/extensions/thirdeye.js`. Reads turns, forks, usage, and cost from Pi's session files, and can import earlier sessions. |
@@ -29,7 +29,7 @@ Once captured, every platform shares the same query surface: `thirdeye list`, `e
 
 For interactive turns, thirdeye assembles each turn — from user prompt through its final response, interruption, or error — together with its model calls, tool calls, permission requests, usage, and recursively nested subagent turns.
 
-When export to [Pydantic Logfire](/docs/logfire) or an [OpenTelemetry endpoint](/docs/otel) is enabled, supported harnesses (Claude Code, Cursor, Google Antigravity, and Grok Build) also emit completed `chat` and `tool` spans **mid-turn** using deterministic span IDs, then join them under the turn's `invoke_agent` span when the turn finishes. The other platforms export each turn when it completes. Local capture requires no remote service; export runs in a detached background worker (or synchronously when `THIRDEYE_OTEL_SYNC=1` is set in headless VMs).
+When export to [Pydantic Logfire](/docs/logfire) or an [OpenTelemetry endpoint](/docs/otel) is enabled, supported harnesses (Claude Code, Cursor, Antigravity, and Grok Build) also emit completed `chat` and `tool` spans **mid-turn** using deterministic span IDs, then join them under the turn's `invoke_agent` span when the turn finishes. The other platforms export each turn when it completes. Local capture requires no remote service; export runs in a detached background worker (or synchronously when `THIRDEYE_OTEL_SYNC=1` is set in headless VMs).
 
 ## Cross-platform provenance guard
 

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     "Cursor Cloud Agents",
     "Copilot traces",
     "Antigravity traces",
-    "Google Antigravity",
+    "Antigravity",
     "Grok Build traces",
     "OpenCode traces",
     "Pi coding agent traces",

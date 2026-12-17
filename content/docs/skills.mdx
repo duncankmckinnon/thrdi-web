@@ -14,7 +14,7 @@ section: Local
   Download All Skills
 </TrackedDownloadLink>
 
-thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Google Antigravity, Grok Build, OpenCode, Pi, and any client that reads `.agents/skills/`.
+thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, Pi, and any client that reads `.agents/skills/`.
 
 ## The bundled skills
 
@@ -153,7 +153,7 @@ If you want a frozen copy that will not move with thirdeye upgrades, install onc
 ## Using a skill
 
 - **Claude Code**: Picks up skills under `.agents/skills/` and `.claude/skills/` automatically. Mention the skill by name — e.g. `"use the use-thirdeye skill to find sessions that touched auth.py last week"`.
-- **Google Antigravity**: Discovers skills inside `~/.gemini/config/plugins/thirdeye/skills/` (when installed via `thirdeye setup` or `-p`) as well as workspace `.agents/skills/`.
+- **Antigravity**: Discovers skills inside `~/.gemini/config/plugins/thirdeye/skills/` (when installed via `thirdeye setup` or `-p`) as well as workspace `.agents/skills/`.
 - **Grok Build**: Reads `.grok/skills/` (from `thirdeye skills add --grok`) and `.agents/skills/`.
 - **Codex / Cursor / Copilot / OpenCode / Pi**: Discover `.agents/skills/` (or `.codex/skills/` for Codex).
 

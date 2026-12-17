@@ -35,7 +35,7 @@ const platformCards: PlatformCard[] = [
   },
   {
     id: "codex",
-    name: "OpenAI Codex",
+    name: "Codex",
     surfaces: "CLI · IDE · App",
     description:
       "Combines notify and hooks.json with rollout JSONL reconstruction, nested code-mode tool calls, and subagent deduplication.",
@@ -55,7 +55,7 @@ const platformCards: PlatformCard[] = [
   },
   {
     id: "copilot",
-    name: "GitHub Copilot",
+    name: "Copilot",
     surfaces: "CLI · IDE · Cloud",
     description:
       "Copilot CLI, VS Code Copilot Chat, and the Copilot Coding Agent, with a background watcher and native nano-AI-unit accounting.",
@@ -65,7 +65,7 @@ const platformCards: PlatformCard[] = [
   },
   {
     id: "antigravity",
-    name: "Google Antigravity",
+    name: "Antigravity",
     surfaces: "CLI · IDE · App",
     description:
       "Native plugin with full transcript recovery, live mid-turn spans, invoke_subagent/swarm trees, and reasoning-effort pricing.",

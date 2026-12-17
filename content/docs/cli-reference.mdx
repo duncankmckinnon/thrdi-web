@@ -15,7 +15,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 | `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, `--grok`, `--opencode`, or `--pi`. |
 | `thirdeye remove --<platform>` | Detach hooks/plugins for a platform (captured data on disk is untouched). |
 | `thirdeye grok` / `cursor` | Sync, watch, status, Admin usage, or manage Cloud hooks & watcher (`cloud enable/disable/status/init/remove`). |
-| `thirdeye copilot ...` | Capture GitHub Copilot CLI, VS Code, and Coding Agent sessions, and run the background watcher. |
+| `thirdeye copilot ...` | Capture Copilot CLI, VS Code, and Coding Agent sessions, and run the background watcher. |
 | `thirdeye opencode sync` | Import OpenCode sessions, including those from before thirdeye was installed. |
 | `thirdeye pi sync` | Import Pi sessions, including those from before thirdeye was installed. |
 | `thirdeye logfire <cmd>` | Manage live Pydantic Logfire export (`enable`, `status`, `disable`). |
@@ -76,7 +76,7 @@ Registers hooks or a local plugin so the next session on that platform is captur
 - **Codex**: writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Pass `--force` to replace an existing `notify` program.
 - **Cursor**: writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI.
 - **Copilot**: writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`).
-- **Google Antigravity**: installs a native plugin at `~/.gemini/config/plugins/thirdeye/` (`plugin.json` + `hooks.json`) covering Antigravity App, IDE, and `agy` CLI.
+- **Antigravity**: installs a native plugin at `~/.gemini/config/plugins/thirdeye/` (`plugin.json` + `hooks.json`) covering Antigravity App, IDE, and `agy` CLI.
 - **Grok Build**: writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`).
 - **OpenCode**: writes a plugin at `~/.config/opencode/plugins/thirdeye.js`. Restart OpenCode afterward.
 - **Pi**: writes an extension at `~/.pi/agent/extensions/thirdeye.js`. Restart Pi or run `/reload` afterward.
@@ -144,9 +144,9 @@ thirdeye grok cloud remove [--dir PATH]
 
 ---
 
-## GitHub Copilot
+## Copilot
 
-See [GitHub Copilot](/docs/copilot) for how the three kinds of capture fit together.
+See [Copilot](/docs/copilot) for how the three kinds of capture fit together.
 
 ### `thirdeye copilot`
 
@@ -475,6 +475,6 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_GROK_CLOUD_API_BASE` | Override Cloud API base URL (fallback: `THIRDEYE_CURSOR_API_BASE`, default `https://api.cursor.com`). |
 | `GROK_HOME` | Override Grok Build's home directory (default `~/.grok`). |
 | `THIRDEYE_COPILOT_CLOUD` | Set to `1` in the Copilot Coding Agent's environment to tag sessions `cloud` and send spans before it shuts down. |
-| `COPILOT_HOME` | Override GitHub Copilot's home directory (default `~/.copilot`). |
+| `COPILOT_HOME` | Override Copilot's home directory (default `~/.copilot`). |
 | `OPENCODE_DB` | Override the OpenCode database thirdeye reads. |
 | `PI_CODING_AGENT_SESSION_DIR` | Override the Pi sessions folder thirdeye reads. |

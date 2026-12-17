@@ -21,7 +21,7 @@ Each usage row records `ts`, `platform`, `provider_name`, `response_model`, `inp
 - **Grok Build exact USD cost.** Trusted `costUsdTicks / 1e10` from `updates.jsonl` is exported directly as `operation.cost` and `thirdeye.cost_usd`.
 - **Cursor Cloud Admin billing.** `thirdeye cursor sync`, `watch`, and `sync-usage` reconcile Team/Enterprise Admin API billing events (`cursor.billing.*`) while deduplicating against turns with inline token counts.
 - **OpenCode and Pi.** Costs come from what each tool recorded for the call, exported as `operation.cost`.
-- **GitHub Copilot native units.** Copilot's nano-AI-unit billing is preserved separately as `copilot-native-unit` rather than folded into estimated USD.
+- **Copilot native units.** Copilot's nano-AI-unit billing is preserved separately as `copilot-native-unit` rather than folded into estimated USD.
 
 ## Global rollup
 

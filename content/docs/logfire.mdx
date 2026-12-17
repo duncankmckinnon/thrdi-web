@@ -5,7 +5,7 @@ order: 22
 section: OpenTelemetry
 ---
 
-thirdeye is local-first, but it can optionally mirror every captured session from Claude Code, Codex, Cursor, GitHub Copilot, Google Antigravity, Grok Build, OpenCode, and Pi to [Pydantic Logfire](https://pydantic.dev/logfire). Export is live once enabled; there is no separate batch-export step.
+thirdeye is local-first, but it can optionally mirror every captured session from Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, and Pi to [Pydantic Logfire](https://pydantic.dev/logfire). Export is live once enabled; there is no separate batch-export step.
 
 Using a different backend? See [OpenTelemetry export](/docs/otel). Both can be on at once.
 
@@ -90,8 +90,8 @@ graph TD
 - **Claude Code**: Emits live mid-turn spans, links permission requests to their triggering tool call and decision, marks failed tools with OTel `ERROR`, and captures nested subagents.
 - **Codex**: Reconstructs model calls and tool children from the completed rollout, extracts nested tool calls inside Codex code-mode scripts, deduplicates subagent sessions, and strips synthetic prompt wrappers.
 - **Cursor**: Reconstructs local IDE/CLI turns and `Task` subagent trees (including background, parallel, and nested children), deduplicates identical reasoning spans, and reconciles Cloud Agent REST/SSE runs and Team/Enterprise Admin billing (`cursor.billing.*`).
-- **GitHub Copilot**: Derives turns from its immutable local archive and preserves native nano-AI-unit billing (`thirdeye.accounting.billing.kind = 'copilot-native-unit'`) rather than estimating USD.
-- **Google Antigravity**: Streams live mid-turn spans, recovers full `transcript_full.jsonl` tool inputs/outputs, correlates `invoke_subagent` and `swarm` trees up to depth 4, and separates trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, etc.) into `thirdeye.reasoning_effort` so `genai-prices` prices base models accurately.
+- **Copilot**: Derives turns from its immutable local archive and preserves native nano-AI-unit billing (`thirdeye.accounting.billing.kind = 'copilot-native-unit'`) rather than estimating USD.
+- **Antigravity**: Streams live mid-turn spans, recovers full `transcript_full.jsonl` tool inputs/outputs, correlates `invoke_subagent` and `swarm` trees up to depth 4, and separates trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, etc.) into `thirdeye.reasoning_effort` so `genai-prices` prices base models accurately.
 - **Grok Build**: Streams live mid-turn spans under `grok-build[<model>]`, infers provider per model (`xai`, `anthropic`, `google`, `openai`), and records exact trusted `costUsdTicks / 1e10` as `operation.cost` and `thirdeye.cost_usd`.
 - **OpenCode**: Exports each turn when it completes, with OpenCode's own recorded price as `operation.cost`, and nests subagent sessions under the tool call that launched them.
 - **Pi**: Exports each turn when it completes, with the cost Pi calculated as `operation.cost`.
