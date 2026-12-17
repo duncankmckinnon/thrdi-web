@@ -1,0 +1,196 @@
+---
+title: Setup examples
+description: Send thirdeye sessions to Databricks, MLflow, Langfuse, LangSmith, Phoenix, Honeycomb, Grafana Cloud, or a Collector.
+order: 21
+section: OpenTelemetry
+---
+
+Each example connects one backend with [`thirdeye otel enable`](/docs/otel). They all follow the same pattern:
+
+- `--name` gives the endpoint its own settings, so you can use several backends at once.
+- `--header` with only a name asks for the value without showing it or saving it in your shell history.
+- `thirdeye otel test` sends one span and reports the backend's answer.
+
+These examples send full content. Add `--content metadata` to leave out prompts, replies, and tool data, or `--platform claude` to send only one agent's sessions.
+
+| Backend | Endpoint | Headers |
+|---|---|---|
+| [Databricks](#databricks) | Your workspace | Token, table name |
+| [MLflow](#mlflow) | Your server | Experiment ID |
+| [Langfuse](#langfuse) | By region | Secret key, project ID |
+| [LangSmith](#langsmith) | By region | API key, project |
+| [Arize Phoenix](#arize-phoenix) | Your server | None locally |
+| [Honeycomb](#honeycomb) | By region | API key |
+| [Grafana Cloud](#grafana-cloud) | By stack | Basic auth |
+| [Collector](#opentelemetry-collector) | Your Collector | None locally |
+
+## Databricks
+
+Databricks stores OpenTelemetry traces in Unity Catalog tables and shows them in an MLflow experiment.
+
+**1. Create the experiment and its tables.** You need a Unity Catalog workspace in a supported region, a SQL warehouse you can use, and an existing schema. Run this once, in a notebook or anywhere you are signed in to Databricks:
+
+```python
+# pip install "mlflow[databricks]>=3.14.0"
+import os
+import mlflow
+from mlflow.entities.trace_location import UnityCatalog
+
+mlflow.set_tracking_uri("databricks")
+os.environ["MLFLOW_TRACING_SQL_WAREHOUSE_ID"] = "<warehouse-id>"
+
+experiment = mlflow.set_experiment(
+    experiment_name="/Shared/coding-agents",
+    trace_location=UnityCatalog(
+        catalog_name="main",
+        schema_name="agent_traces",
+        table_prefix="thirdeye",
+    ),
+)
+print(experiment.trace_location.full_otel_spans_table_name)
+# main.agent_traces.thirdeye_otel_spans
+```
+
+**2. Grant access.** The identity behind your token needs `USE_CATALOG` on the catalog, `USE_SCHEMA` on the schema, and both `MODIFY` and `SELECT` on the trace tables. Grant these by name; `ALL_PRIVILEGES` is not enough for trace tables.
+
+**3. Connect thirdeye**, using the table name printed in step 1:
+
+```bash
+thirdeye otel enable --name databricks \
+  --endpoint https://<workspace-host>/api/2.0/otel \
+  --header X-Databricks-UC-Table-Name=main.agent_traces.thirdeye_otel_spans \
+  --header Authorization
+thirdeye otel test --name databricks
+```
+
+When asked for the `Authorization` value, enter `Bearer` followed by a space and your token.
+
+**4. View your sessions** in the workspace under **Experiments**. Open the experiment, choose the **Traces** tab, and select a SQL warehouse. The spans are also an ordinary table you can query with SQL.
+
+thirdeye sends the token exactly as saved and does not refresh it. When you replace the token, run the `enable` command again with both headers.
+
+See Databricks' guide to [storing traces in Unity Catalog](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/trace-unity-catalog) for regions, permissions, and limits.
+
+## MLflow
+
+For an open-source MLflow server, version 3.6 or newer, running with a SQL backend store:
+
+```bash
+thirdeye otel enable --name mlflow \
+  --endpoint http://localhost:5000 \
+  --header x-mlflow-experiment-id=<experiment-id>
+thirdeye otel test --name mlflow
+```
+
+MLflow recognizes the GenAI attributes thirdeye sends, so it can show model, token counts, inputs, and outputs. See [MLflow's OpenTelemetry guide](https://mlflow.org/docs/latest/genai/tracing/opentelemetry/ingest/).
+
+## Langfuse
+
+```bash
+thirdeye otel enable --name langfuse \
+  --endpoint https://cloud.langfuse.com/api/public/otel \
+  --header langfuse-project-id=<project-id> \
+  --header x-langfuse-ingestion-version=4 \
+  --header Authorization
+thirdeye otel test --name langfuse
+```
+
+For `Authorization`, enter `Bearer` followed by a space and your Langfuse secret key. The `x-langfuse-ingestion-version` header makes new traces appear right away.
+
+| Region | Endpoint |
+|---|---|
+| EU | `https://cloud.langfuse.com/api/public/otel` |
+| US | `https://us.cloud.langfuse.com/api/public/otel` |
+| Japan | `https://jp.cloud.langfuse.com/api/public/otel` |
+| HIPAA | `https://hipaa.cloud.langfuse.com/api/public/otel` |
+| Self-hosted | `http://localhost:3000/api/public/otel` |
+
+See [Langfuse's OpenTelemetry guide](https://langfuse.com/integrations/native/opentelemetry).
+
+## LangSmith
+
+```bash
+thirdeye otel enable --name langsmith \
+  --endpoint https://api.smith.langchain.com/otel \
+  --header Langsmith-Project=coding-agents \
+  --header x-api-key
+thirdeye otel test --name langsmith
+```
+
+| Region | Endpoint |
+|---|---|
+| US | `https://api.smith.langchain.com/otel` |
+| EU | `https://eu.api.smith.langchain.com/otel` |
+| APAC | `https://apac.api.smith.langchain.com/otel` |
+| US (AWS) | `https://aws.api.smith.langchain.com/otel` |
+| Self-hosted | `https://<host>/api/v1/otel` |
+
+See [LangSmith's OpenTelemetry guide](https://docs.langchain.com/langsmith/trace-with-opentelemetry).
+
+## Arize Phoenix
+
+For Phoenix running on your machine:
+
+```bash
+thirdeye otel enable --name phoenix --endpoint http://localhost:6006
+thirdeye otel test --name phoenix
+```
+
+Use Phoenix 15.10 or newer, which converts GenAI attributes to the OpenInference ones its UI is built on. If your server requires a key, add `--header Authorization` and enter `Bearer` followed by a space and the key. See the [Phoenix docs](https://arize.com/docs/phoenix).
+
+## Honeycomb
+
+```bash
+thirdeye otel enable --name honeycomb \
+  --endpoint https://api.honeycomb.io \
+  --header x-honeycomb-team
+thirdeye otel test --name honeycomb
+```
+
+For EU accounts, use `https://api.eu1.honeycomb.io`. See [Honeycomb's OpenTelemetry guide](https://docs.honeycomb.io/send-data/opentelemetry).
+
+## Grafana Cloud
+
+In the Grafana Cloud portal, open your stack and choose **Configure** on the **OpenTelemetry** tile. It shows your endpoint and generates the `Authorization` value.
+
+```bash
+thirdeye otel enable --name grafana \
+  --endpoint https://otlp-gateway-<region>.grafana.net/otlp \
+  --header Authorization
+thirdeye otel test --name grafana
+```
+
+Enter the generated value starting with `Basic`. If the tile shows `Basic%20`, replace `%20` with a space. See [Grafana's OTLP guide](https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/).
+
+## OpenTelemetry Collector
+
+Use a Collector to filter, redact, or forward sessions before they reach a backend. This configuration receives traces on port 4318 and forwards them:
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: localhost:4318
+exporters:
+  otlp_http:
+    endpoint: https://otlp.example.com
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_http]
+```
+
+```bash
+thirdeye otel enable --name collector --endpoint http://localhost:4318
+thirdeye otel test --name collector
+```
+
+Older Collector versions call this exporter `otlphttp`. See the [Collector configuration guide](https://opentelemetry.io/docs/collector/configuration/).
+
+## Another backend
+
+Any service that accepts OTLP over HTTP with protobuf works the same way. Look up its OTLP/HTTP endpoint and the headers it needs, then pass them to `thirdeye otel enable`. thirdeye adds `/v1/traces` to the endpoint if it is missing.
+
+How much a backend shows depends on its support for the OpenTelemetry GenAI attributes. The spans arrive either way.

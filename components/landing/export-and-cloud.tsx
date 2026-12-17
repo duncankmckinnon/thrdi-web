@@ -23,7 +23,7 @@ const panels: Panel[] = [
       },
       {
         name: "Any OpenTelemetry backend",
-        detail: "A Collector, or any service that accepts OTLP over HTTP.",
+        detail: "Databricks, Langfuse, Honeycomb, a Collector, or any other service that accepts OTLP over HTTP.",
       },
       {
         name: "Several at once",
@@ -53,6 +53,7 @@ const panels: Panel[] = [
     ],
     links: [
       { label: "OpenTelemetry guide", href: "/docs/otel" },
+      { label: "Setup examples", href: "/docs/otel-backends" },
       { label: "Logfire guide", href: "/docs/logfire" },
     ],
   },

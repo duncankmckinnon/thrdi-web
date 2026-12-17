@@ -1,7 +1,8 @@
 ---
 title: Token usage & cost
 description: Per-call token counts, cache accounting, and platform-accurate cost pricing captured automatically.
-order: 5
+order: 11
+section: Local
 ---
 
 thirdeye captures model name and token counts per model call into an append-only sidecar (`usage.jsonl`) and a global SQLite index (`usage.db`). Capture starts automatically on the next agent run after `thirdeye add` — there is nothing extra to enable.

@@ -8,6 +8,8 @@ export interface DocMeta {
   description: string;
   order: number;
   parent?: string;
+  /** Sidebar heading a top-level page is listed under. */
+  section?: string;
 }
 
 const DOCS_DIR = path.join(process.cwd(), "content", "docs");
@@ -27,6 +29,7 @@ export function getAllDocs(): DocMeta[] {
       description: data.description as string,
       order: (data.order as number) ?? 999,
       parent: (data.parent as string) || undefined,
+      section: (data.section as string) || undefined,
     };
   });
 
@@ -48,6 +51,7 @@ export function getDocBySlug(slug: string): { meta: DocMeta; content: string } {
       description: data.description as string,
       order: (data.order as number) ?? 999,
       parent: (data.parent as string) || undefined,
+      section: (data.section as string) || undefined,
     },
     content,
   };

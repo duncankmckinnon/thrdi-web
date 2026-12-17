@@ -1,7 +1,8 @@
 ---
 title: OpenTelemetry export
 description: Send sessions to an OpenTelemetry Collector or any OTLP/HTTP backend, with or without Logfire.
-order: 3.5
+order: 20
+section: OpenTelemetry
 ---
 
 `thirdeye otel` sends captured sessions to any endpoint that accepts **OTLP over HTTP with protobuf**: an OpenTelemetry Collector, or an observability backend that takes OTLP directly. It works alongside [Pydantic Logfire](/docs/logfire) or on its own, and is off by default.
@@ -14,6 +15,8 @@ Use the HTTP endpoint (usually port 4318). gRPC endpoints (usually port 4317) ar
 thirdeye otel enable --endpoint http://localhost:4318
 thirdeye otel test
 ```
+
+For Databricks, Langfuse, Honeycomb, and others, see the [setup examples](/docs/otel-backends).
 
 `test` sends one span and reports the endpoint's answer. Turns completed after you enable export are sent; the local store stays the source of truth.
 
