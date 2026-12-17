@@ -19,7 +19,7 @@ const steps: { number: string; title: string; description: ReactNode; code: stri
     number: "2",
     title: "Wire it up",
     description:
-      "Configure all six platforms, bundled agent skills, Logfire export, and the Cloud background watcher in one guided flow.",
+      "Choose your agents, bundled skills, where to export, and Cloud monitoring in one guided flow.",
     code: "thirdeye setup",
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

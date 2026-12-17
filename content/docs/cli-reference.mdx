@@ -1,7 +1,8 @@
 ---
 title: CLI reference
 description: Every thirdeye command, subcommand, flag, and environment variable.
-order: 99
+order: 15
+section: Local
 ---
 
 Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases — pick whichever you prefer. Session IDs accept any unique prefix throughout.
@@ -10,12 +11,15 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 
 | Command | Description |
 |---|---|
-| `thirdeye setup` | Interactively configure tracing, agent skills, Logfire export, and the Cloud background watcher. |
-| `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, or `--grok`. |
+| `thirdeye setup` | Interactively configure tracing, agent skills, live export, and the Cloud background watcher. |
+| `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, `--grok`, `--opencode`, or `--pi`. |
 | `thirdeye remove --<platform>` | Detach hooks/plugins for a platform (captured data on disk is untouched). |
 | `thirdeye grok` / `cursor` | Sync, watch, status, Admin usage, or manage Cloud hooks & watcher (`cloud enable/disable/status/init/remove`). |
-| `thirdeye copilot ...` | Inspect, import, reconcile, and watch the local GitHub Copilot archive. |
+| `thirdeye copilot ...` | Capture Copilot CLI, VS Code, and Coding Agent sessions, and run the background watcher. |
+| `thirdeye opencode sync` | Import OpenCode sessions, including those from before thirdeye was installed. |
+| `thirdeye pi sync` | Import Pi sessions, including those from before thirdeye was installed. |
 | `thirdeye logfire <cmd>` | Manage live Pydantic Logfire export (`enable`, `status`, `disable`). |
+| `thirdeye otel <cmd>` | Manage export to OpenTelemetry endpoints (`enable`, `test`, `status`, `disable`, `remove`). |
 | `thirdeye capture-env <cmd>` | Manage env var patterns (`show`, `set`, `clear`; e.g. `WB_*`) captured as tags and span attributes. |
 | `thirdeye list` | List recent sessions across all platforms, newest first (JSONL default, or `--tree`). |
 | `thirdeye events` / `show <id>` | Print all events for a session (`events` annotates eval findings by default). |
@@ -46,7 +50,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 thirdeye setup
 ```
 
-Walks through four steps: tracing setup for all six platforms (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`); symlink installation of bundled agent skills; optional live Pydantic Logfire export via browser OAuth; and optional Cloud Agents background watcher setup.
+Walks through four steps: tracing for any supported platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`); bundled agent skills; live export to Pydantic Logfire, an OpenTelemetry endpoint, both, or nowhere; and the Cloud Agents background watcher.
 
 ---
 
@@ -61,6 +65,8 @@ thirdeye add --cursor
 thirdeye add --copilot
 thirdeye add --antigravity
 thirdeye add --grok
+thirdeye add --opencode
+thirdeye add --pi
 thirdeye add --list
 ```
 
@@ -70,8 +76,10 @@ Registers hooks or a local plugin so the next session on that platform is captur
 - **Codex**: writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Pass `--force` to replace an existing `notify` program.
 - **Cursor**: writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI.
 - **Copilot**: writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`).
-- **Google Antigravity**: installs a native plugin at `~/.gemini/config/plugins/thirdeye/` (`plugin.json` + `hooks.json`) covering Antigravity App, IDE, and `agy` CLI.
+- **Antigravity**: installs a native plugin at `~/.gemini/config/plugins/thirdeye/` (`plugin.json` + `hooks.json`) covering Antigravity App, IDE, and `agy` CLI.
 - **Grok Build**: writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`).
+- **OpenCode**: writes a plugin at `~/.config/opencode/plugins/thirdeye.js`. Restart OpenCode afterward.
+- **Pi**: writes an extension at `~/.pi/agent/extensions/thirdeye.js`. Restart Pi or run `/reload` afterward.
 
 On Windows, if the resolved binary path contains a space, the bare binary name is written instead of the absolute path, relying on `PATH`.
 
@@ -136,18 +144,70 @@ thirdeye grok cloud remove [--dir PATH]
 
 ---
 
-## GitHub Copilot archive
+## Copilot
+
+See [Copilot](/docs/copilot) for how the three kinds of capture fit together.
 
 ### `thirdeye copilot`
 
 ```bash
-thirdeye copilot status [--source-home PATH]
+thirdeye copilot status [--source-home PATH] [--json]
 thirdeye copilot sync [--source-home PATH] [--session-id ID] [--export]
 thirdeye copilot reconcile [--session-id ID] [--rebuild] [--export]
-thirdeye copilot watch [--source-home PATH] [--interval 1.0]
+thirdeye copilot watch [--source-home PATH] [--interval 1.0] [--otel-file PATH]
 ```
 
-Copilot archive commands. `status` and `sync` read from `--source-home` (falling back to `COPILOT_HOME`, then `~/.copilot`); `reconcile` rebuilds local V2 projections from the retained archive. `--export` opts completed archived history into Logfire export. `watch` is a foreground poller.
+Copilot CLI archive commands. `status` and `sync` read from `--source-home` (falling back to `COPILOT_HOME`, then `~/.copilot`); `reconcile` rebuilds local V2 projections from the retained archive. `--export` also exports completed archived history. `watch` is a foreground poller.
+
+### `thirdeye copilot enable` / `disable`
+
+```bash
+thirdeye copilot enable [--interval 2.0] [--source-home PATH] [--with-vscode] [--otel-file PATH] [--json]
+thirdeye copilot disable [--json]
+```
+
+Install or remove the background watcher for Copilot CLI and VS Code. `--with-vscode` also configures VS Code.
+
+### `thirdeye copilot vscode`
+
+```bash
+thirdeye copilot vscode install [--settings-path PATH] [--outfile PATH] [--variant Code] [--no-content] [--json]
+thirdeye copilot vscode sync [--outfile PATH] [--no-export] [--json]
+thirdeye copilot vscode status [--settings-path PATH] [--variant Code] [--json]
+thirdeye copilot vscode remove
+```
+
+Configure VS Code Copilot Chat to write its traces to a local file, and bring new spans into thirdeye.
+
+### `thirdeye copilot cloud`
+
+```bash
+thirdeye copilot cloud init [--project-dir PATH] [--with-workflow] [--force] [--json]
+thirdeye copilot cloud status
+thirdeye copilot cloud remove [--project-dir PATH] [--json]
+```
+
+Add, inspect, or remove repository hooks for the Copilot Coding Agent. `--with-workflow` also creates `.github/workflows/copilot-setup-steps.yml`; `--force` overwrites one thirdeye did not create.
+
+---
+
+## OpenCode & Pi
+
+### `thirdeye opencode sync`
+
+```bash
+thirdeye opencode sync [session-id] [--since DATE] [--database PATH] [--export]
+```
+
+Import OpenCode sessions. With no id, checks every session. Safe to repeat. `--export` also exports newly imported turns.
+
+### `thirdeye pi sync`
+
+```bash
+thirdeye pi sync [session-id] [--since DATE] [--sessions-dir PATH] [--export]
+```
+
+Import Pi sessions, with the same behavior.
 
 ---
 
@@ -178,6 +238,25 @@ thirdeye logfire disable
 ```
 
 Stops export while retaining the saved key.
+
+---
+
+## OpenTelemetry
+
+See [OpenTelemetry export](/docs/otel) for options, content levels, and examples.
+
+### `thirdeye otel`
+
+```bash
+thirdeye otel enable [--name default] [--endpoint URL] [--header NAME[=VALUE]]
+                     [--platform NAME] [--content full|metadata] [--attribute NAME=VALUE]
+thirdeye otel test [--name NAME]
+thirdeye otel status
+thirdeye otel disable [--name NAME]
+thirdeye otel remove <name>
+```
+
+Send sessions to one or more OTLP/HTTP endpoints. `--header`, `--platform`, and `--attribute` are repeatable. `test` and `disable` cover every endpoint unless you pass `--name`.
 
 ---
 
@@ -384,6 +463,10 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_LOGFIRE_TOKEN` | Headless Logfire write token; automatically enables Logfire export when set. |
 | `THIRDEYE_LOGFIRE_ENABLED` | Explicitly enable/disable Logfire export (`1`/`true` vs `0`/`false`). |
 | `THIRDEYE_LOGFIRE_API_KEY` | Override the Logfire project dataset API key. |
+| `THIRDEYE_OTEL_ENDPOINT` | OpenTelemetry endpoint; automatically enables export when set. |
+| `THIRDEYE_OTEL_HEADERS` | Headers for that endpoint, as `name=value,name2=value2`. |
+| `THIRDEYE_OTEL_CONTENT` | `full` or `metadata`. |
+| `THIRDEYE_OTEL_ENABLED` | Set to `0` to turn off every OpenTelemetry endpoint. |
 | `THIRDEYE_OTEL_SYNC` | Set to `1` in Cloud VMs or short-lived bot processes to flush OTel spans synchronously before hook exit. |
 | `THIRDEYE_OTEL_SYNC_TIMEOUT_MS` | Timeout in ms for synchronous OTel flush (default `3000`, capped at `300000`). |
 | `THIRDEYE_GROK_CLOUD` | Set to `1` in Cloud VMs to disable local `--project` suppression and tag sessions `cloud` (alias: `THIRDEYE_CURSOR_CLOUD`). |
@@ -391,4 +474,7 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_GROK_ADMIN_API_KEY` | Team/Enterprise Admin API key for usage & billing (fallbacks: `THIRDEYE_CURSOR_ADMIN_API_KEY`, `CURSOR_ADMIN_API_KEY`). |
 | `THIRDEYE_GROK_CLOUD_API_BASE` | Override Cloud API base URL (fallback: `THIRDEYE_CURSOR_API_BASE`, default `https://api.cursor.com`). |
 | `GROK_HOME` | Override Grok Build's home directory (default `~/.grok`). |
-| `COPILOT_HOME` | Override GitHub Copilot's home directory (default `~/.copilot`). |
+| `THIRDEYE_COPILOT_CLOUD` | Set to `1` in the Copilot Coding Agent's environment to tag sessions `cloud` and send spans before it shuts down. |
+| `COPILOT_HOME` | Override Copilot's home directory (default `~/.copilot`). |
+| `OPENCODE_DB` | Override the OpenCode database thirdeye reads. |
+| `PI_CODING_AGENT_SESSION_DIR` | Override the Pi sessions folder thirdeye reads. |

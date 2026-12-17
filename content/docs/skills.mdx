@@ -1,7 +1,8 @@
 ---
 title: Agent skills
 description: Let your agents inspect, search, and evaluate their own history.
-order: 8
+order: 14
+section: Local
 ---
 
 <TrackedDownloadLink
@@ -13,7 +14,7 @@ order: 8
   Download All Skills
 </TrackedDownloadLink>
 
-thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Google Antigravity, Grok Build, and any client that reads `.agents/skills/`.
+thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, Pi, and any client that reads `.agents/skills/`.
 
 ## The bundled skills
 
@@ -21,7 +22,7 @@ thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *u
 
 Basic CLI fluency and platform setup. Teaches an agent to:
 
-- Enable tracing for local platforms (`thirdeye add`), Copilot archive sync (`thirdeye copilot`), Grok Build, and Cloud Agents (`thirdeye grok cloud init` / `enable`).
+- Enable tracing for local platforms (`thirdeye add`), Copilot (`thirdeye copilot`), importing OpenCode and Pi sessions, export to [OpenTelemetry endpoints](/docs/otel), Grok Build, and Cloud Agents (`thirdeye grok cloud init` / `enable`).
 - Search and retrieve sessions (`thirdeye list`, `thirdeye events`, `thirdeye event`, `thirdeye tail`, `thirdeye search`).
 - Debug failed tool calls by filtering events and reading payloads.
 - Read per-turn token usage from `thirdeye usage` and `thirdeye stats`.
@@ -55,7 +56,7 @@ Use this when asked to reduce agent costs, improve results, or suggest new skill
 
 ### `thirdeye-logfire`
 
-Setup and diagnostics for live [Logfire export](/docs/logfire) and Logfire MCP access across Claude Code, Codex, Cursor, Antigravity, and Grok Build (including Cursor Cloud and headless bot VMs). Teaches an agent to:
+Setup and diagnostics for live [Logfire export](/docs/logfire) and Logfire MCP access across every supported agent (including Cursor Cloud and headless bot VMs). Teaches an agent to:
 
 - Check export health with `thirdeye logfire status`.
 - Enable export with browser OAuth or `THIRDEYE_LOGFIRE_TOKEN` + `THIRDEYE_OTEL_SYNC=1`.
@@ -152,9 +153,9 @@ If you want a frozen copy that will not move with thirdeye upgrades, install onc
 ## Using a skill
 
 - **Claude Code**: Picks up skills under `.agents/skills/` and `.claude/skills/` automatically. Mention the skill by name — e.g. `"use the use-thirdeye skill to find sessions that touched auth.py last week"`.
-- **Google Antigravity**: Discovers skills inside `~/.gemini/config/plugins/thirdeye/skills/` (when installed via `thirdeye setup` or `-p`) as well as workspace `.agents/skills/`.
+- **Antigravity**: Discovers skills inside `~/.gemini/config/plugins/thirdeye/skills/` (when installed via `thirdeye setup` or `-p`) as well as workspace `.agents/skills/`.
 - **Grok Build**: Reads `.grok/skills/` (from `thirdeye skills add --grok`) and `.agents/skills/`.
-- **Codex / Cursor / Copilot**: Discover `.agents/skills/` (or `.codex/skills/` for Codex).
+- **Codex / Cursor / Copilot / OpenCode / Pi**: Discover `.agents/skills/` (or `.codex/skills/` for Codex).
 
 ## Tips
 

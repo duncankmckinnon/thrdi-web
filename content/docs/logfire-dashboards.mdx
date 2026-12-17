@@ -1,6 +1,6 @@
 ---
 title: Logfire dashboards
-description: Use Logfire MCP to create dashboards for agent cost, throughput, outcomes, and tool behavior across all six platforms.
+description: Use Logfire MCP to create dashboards for agent cost, throughput, outcomes, and tool behavior across every supported agent.
 order: 2
 parent: logfire
 ---
@@ -15,7 +15,7 @@ This guide is based on the **Coding Agents** dashboard structure across five gro
 4. Turn quality — outcomes, p50/p95 duration, and interruption rate.
 5. Tool behavior — tool mix, failure rate, calls per turn, and permission friction.
 
-The queries below cover all six platforms (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, and `grok`).
+The queries below cover every platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`).
 
 ## Inspect before changing
 
@@ -48,7 +48,7 @@ Here is a reusable creation prompt:
 Build a custom Logfire dashboard named Coding Agent Workflow in the
 agent-tracing project. First inspect the schema and validate every query over
 the last seven days. Include Claude Code, Codex, Cursor, Copilot, Antigravity,
-and Grok Build. Organize panels into Headline, Cost & tokens, Shipped work, Turn
+Grok Build, OpenCode, and Pi. Organize panels into Headline, Cost & tokens, Shipped work, Turn
 quality, and Tool behavior. Use time-series charts for trends, value or bar
 charts for comparisons, and a table for failure details. Show me the proposed
 queries and layout before you create or modify any dashboard.
@@ -82,7 +82,10 @@ SELECT
   count(*) AS turns
 FROM records
 WHERE span_name = 'invoke_agent'
-  AND service_name IN ('claude', 'codex', 'cursor', 'copilot', 'antigravity', 'grok')
+  AND service_name IN (
+    'claude', 'codex', 'cursor', 'copilot',
+    'antigravity', 'grok', 'opencode', 'pi'
+  )
 GROUP BY x, series
 ORDER BY x
 LIMIT 500
@@ -98,7 +101,10 @@ SELECT
   approx_percentile_cont(duration, 0.95) AS p95
 FROM records
 WHERE span_name = 'invoke_agent'
-  AND service_name IN ('claude', 'codex', 'cursor', 'copilot', 'antigravity', 'grok')
+  AND service_name IN (
+    'claude', 'codex', 'cursor', 'copilot',
+    'antigravity', 'grok', 'opencode', 'pi'
+  )
   AND duration IS NOT NULL
 GROUP BY x, service_name
 ORDER BY x
@@ -117,7 +123,10 @@ SELECT
         0
       ) AS cost_per_turn
 FROM records
-WHERE service_name IN ('claude', 'codex', 'cursor', 'copilot', 'antigravity', 'grok')
+WHERE service_name IN (
+    'claude', 'codex', 'cursor', 'copilot',
+    'antigravity', 'grok', 'opencode', 'pi'
+  )
 GROUP BY service_name
 LIMIT 20
 ```
@@ -128,7 +137,7 @@ Agent telemetry has a few traps that generic application dashboards miss:
 
 - **Do not double-count `invoke_agent` and `chat` tokens.** Turn spans carry `gen_ai.aggregated_usage.*` while model-call spans carry `gen_ai.usage.*` — filter to one level before summing.
 - **Do not sum cache-read input blindly.** A model can report the same growing context prefix on every call. Use per-session peaks or disjoint buckets when analyzing cache reads.
-- **Account for platform billing differences.** Grok Build reports exact `costUsdTicks / 1e10` as `operation.cost`, Cursor Cloud Admin reconciliation emits `cursor.billing.*` accounting spans, Antigravity separates `thirdeye.reasoning_effort` so base models price accurately, and Copilot uses native `copilot-native-unit` billing rather than estimated USD.
+- **Account for platform billing differences.** Grok Build reports exact `costUsdTicks / 1e10` as `operation.cost`, Cursor Cloud Admin reconciliation emits `cursor.billing.*` accounting spans, Antigravity separates `thirdeye.reasoning_effort` so base models price accurately, OpenCode and Pi export the cost each tool recorded, and Copilot uses native `copilot-native-unit` billing rather than estimated USD.
 - **Separate rates from totals.** Tool calls and permission requests become comparable across platforms when divided by turns.
 - **Normalize tool names carefully.** Prefer `gen_ai.tool.name`, with the span name as a fallback.
 
@@ -137,9 +146,8 @@ Agent telemetry has a few traps that generic application dashboards miss:
 When improving a shared dashboard, name it and ask the agent to fetch its current version before proposing changes:
 
 ```text
-Inspect the current Coding Agents dashboard in agent-tracing. Add Antigravity
-and Grok Build to every platform filter alongside Claude, Codex, Cursor, and
-Copilot. Validate the revised SQL first and preserve all existing groups,
+Inspect the current Coding Agents dashboard in agent-tracing. Add OpenCode and
+Pi to every platform filter alongside the existing platforms. Validate the revised SQL first and preserve all existing groups,
 descriptions, units, and layout. Show me the diff and wait for approval before
 updating it.
 ```

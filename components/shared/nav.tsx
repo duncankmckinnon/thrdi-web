@@ -74,7 +74,13 @@ export function Nav() {
             Platforms
           </Link>
           <Link
-            href="/docs/cloud-and-headless"
+            href="/#export"
+            className="whitespace-nowrap text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+          >
+            Export
+          </Link>
+          <Link
+            href="/#cloud"
             className="whitespace-nowrap text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
           >
             Cloud &amp; VMs
@@ -85,14 +91,6 @@ export function Nav() {
           >
             Docs
           </Link>
-          <a
-            href="https://wbcli.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whitespace-nowrap text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
-          >
-            workbench
-          </a>
           <a
             href="https://github.com/duncankmckinnon/thirdeye"
             target="_blank"
@@ -143,7 +141,14 @@ export function Nav() {
               Platforms
             </Link>
             <Link
-              href="/docs/cloud-and-headless"
+              href="/#export"
+              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Export
+            </Link>
+            <Link
+              href="/#cloud"
               className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -156,15 +161,6 @@ export function Nav() {
             >
               Docs
             </Link>
-            <a
-              href="https://wbcli.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              workbench
-            </a>
             <a
               href="https://github.com/duncankmckinnon/thirdeye"
               target="_blank"

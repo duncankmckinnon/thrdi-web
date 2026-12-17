@@ -69,7 +69,7 @@ Add `logfire` as a Streamable HTTP server in `~/.gemini/config/mcp_config.json` 
 
 Then open **Skills &amp; Customizations -&gt; MCP Servers**, locate `logfire`, and click **Authenticate** to complete the browser OAuth flow.
 
-Replace the US URL in these examples when the project is in another region. See Pydantic's [Logfire MCP setup guide](https://pydantic.dev/docs/logfire/guides/mcp-server/) for additional clients, including GitHub Copilot, and non-browser authentication.
+Replace the US URL in these examples when the project is in another region. See Pydantic's [Logfire MCP setup guide](https://pydantic.dev/docs/logfire/guides/mcp-server/) for additional clients, including Copilot, and non-browser authentication.
 
 Querying telemetry requires `project:read`. Viewing dashboards additionally requires `project:read_dashboard`; creating or editing them requires `project:write_dashboard`. Re-authorize the MCP connection if a required tool is missing.
 
@@ -79,8 +79,8 @@ Give the agent the project name, time range, and the decision you are trying to 
 
 ```text
 In the agent-tracing Logfire project, compare Claude Code, Codex, Cursor,
-Copilot, Antigravity, and Grok Build over the last seven days. Show completed
-and interrupted turns, p50/p95 turn duration, input/output tokens, cost, and
+Copilot, Antigravity, Grok Build, OpenCode, and Pi over the last seven days.
+Show completed and interrupted turns, p50/p95 turn duration, input/output tokens, cost, and
 the tools with the highest failure rates. Inspect the Logfire schema first, keep
 every query bounded, and link the most important traces. Do not change
 dashboards or alerts.
@@ -98,7 +98,7 @@ Ask for a read-only investigation when you do not want the agent to change dashb
 
 ## SQL patterns for thirdeye traces
 
-The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, or `grok`) and names turn spans `invoke_agent` (legacy pre-upgrade traces used `agent-turn`).
+The MCP server queries Logfire's `records` table with Apache DataFusion SQL. thirdeye uses `service_name` for the platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, or `pi`) and names turn spans `invoke_agent` (legacy pre-upgrade traces used `agent-turn`).
 
 ### Recent turns
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CopyButton } from "@/components/shared/copy-button";
 import { TrackedLink } from "@/components/shared/tracked-link";
 
@@ -8,7 +7,9 @@ type PlatformId =
   | "cursor"
   | "copilot"
   | "antigravity"
-  | "grok";
+  | "grok"
+  | "opencode"
+  | "pi";
 
 interface PlatformCard {
   id: PlatformId;
@@ -25,7 +26,7 @@ const platformCards: PlatformCard[] = [
   {
     id: "claude",
     name: "Claude Code",
-    surfaces: "IDE · CLI",
+    surfaces: "CLI · IDE · App",
     description:
       "Full lifecycle hooks, live mid-turn spans, permission decision linkage, error status on failed tools, and nested subagents.",
     command: "thirdeye add --claude",
@@ -34,8 +35,8 @@ const platformCards: PlatformCard[] = [
   },
   {
     id: "codex",
-    name: "OpenAI Codex",
-    surfaces: "IDE · CLI",
+    name: "Codex",
+    surfaces: "CLI · IDE · App",
     description:
       "Combines notify and hooks.json with rollout JSONL reconstruction, nested code-mode tool calls, and subagent deduplication.",
     command: "thirdeye add --codex",
@@ -45,7 +46,7 @@ const platformCards: PlatformCard[] = [
   {
     id: "cursor",
     name: "Cursor",
-    surfaces: "IDE · CLI · Cloud",
+    surfaces: "CLI · IDE · App · Cloud",
     description:
       "Local IDE & CLI hooks with Task subagent trees, plus Cloud Agent project hooks, REST/SSE sync, and Team/Enterprise Admin billing.",
     command: "thirdeye add --cursor",
@@ -54,53 +55,55 @@ const platformCards: PlatformCard[] = [
   },
   {
     id: "copilot",
-    name: "GitHub Copilot",
-    surfaces: "CLI · Archive-first",
+    name: "Copilot",
+    surfaces: "CLI · IDE · Cloud",
     description:
-      "Immutable local archive capture with derived V2 turn projections, reconciliation, and native nano-AI-unit accounting.",
+      "Copilot CLI, VS Code Copilot Chat, and the Copilot Coding Agent, with a background watcher and native nano-AI-unit accounting.",
     command: "thirdeye add --copilot",
     href: "/docs/copilot",
     linkLabel: "Copilot guide",
   },
   {
     id: "antigravity",
-    name: "Google Antigravity",
-    surfaces: "IDE · CLI",
+    name: "Antigravity",
+    surfaces: "CLI · IDE · App",
     description:
       "Native plugin with full transcript recovery, live mid-turn spans, invoke_subagent/swarm trees, and reasoning-effort pricing.",
     command: "thirdeye add --antigravity",
     href: "/docs/antigravity",
     linkLabel: "Antigravity guide",
-    isNew: true,
   },
   {
     id: "grok",
     name: "Grok Build",
-    surfaces: "IDE · CLI · VM · Cloud",
+    surfaces: "CLI · IDE · App · Cloud",
     description:
       "13 passive hooks, exact costUsdTicks USD pricing, multi-provider attribution, persistent bot VMs, and Cloud Agent watchers.",
     command: "thirdeye add --grok",
     href: "/docs/grok",
     linkLabel: "Grok Build guide",
+  },
+  {
+    id: "opencode",
+    name: "OpenCode",
+    surfaces: "CLI · IDE · App",
+    description:
+      "One plugin for OpenCode 1 and 2, with subagent sessions, recorded costs, and an import for the sessions you already have.",
+    command: "thirdeye add --opencode",
+    href: "/docs/opencode",
+    linkLabel: "OpenCode guide",
     isNew: true,
   },
-];
-
-const deploymentModes = [
   {
-    title: "Local Workstations",
-    detail:
-      "macOS, Linux, and Windows. Hooks write to ~/.thirdeye/ with detached background export so tool calls never block.",
-  },
-  {
-    title: "Headless & Persistent VMs",
-    detail:
-      "Set THIRDEYE_LOGFIRE_TOKEN and THIRDEYE_OTEL_SYNC=1 for unattended bot VMs and CI runners without browser OAuth.",
-  },
-  {
-    title: "Cloud Agents",
-    detail:
-      "Commit fail-open .grok/ and .cursor/ project shims with uv bootstrap, or run an OS background REST/SSE watcher.",
+    id: "pi",
+    name: "Pi",
+    surfaces: "CLI",
+    description:
+      "A small extension that follows forks and branches, keeps the costs Pi calculates, and can import earlier sessions.",
+    command: "thirdeye add --pi",
+    href: "/docs/pi",
+    linkLabel: "Pi guide",
+    isNew: true,
   },
 ];
 
@@ -117,11 +120,11 @@ export function SupportedPlatforms() {
           </p>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
           {platformCards.map((platform) => (
             <div
               key={platform.name}
-              className="flex flex-col justify-between rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary p-6 transition-colors hover:border-brand-accent-primary/40"
+              className="flex flex-col justify-between rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary p-6 transition-colors hover:border-brand-accent-primary/40 xl:p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -146,7 +149,7 @@ export function SupportedPlatforms() {
               </div>
 
               <div className="mt-5 space-y-3">
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-bg-tertiary bg-brand-bg-primary px-3 py-2 font-mono text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-bg-tertiary bg-brand-bg-primary px-3 py-2 font-mono text-xs xl:gap-1 xl:px-2 xl:text-[11px]">
                   <span className="truncate text-brand-text-primary">
                     <span className="text-brand-text-muted">$ </span>
                     {platform.command}
@@ -176,41 +179,6 @@ export function SupportedPlatforms() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mt-12 rounded-2xl border border-brand-bg-tertiary bg-brand-bg-primary/70 p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="text-lg font-semibold text-brand-text-primary">
-                Built for local, headless, and cloud
-              </h3>
-              <p className="mt-1 text-sm text-brand-text-secondary">
-                Choose in-VM hooks, OS-supervised background sync, or zero-config local capture.
-              </p>
-            </div>
-            <Link
-              href="/docs/cloud-and-headless"
-              className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-4 py-2 text-xs font-semibold text-brand-accent-tertiary transition-colors hover:border-brand-accent-secondary hover:bg-brand-accent-secondary/10"
-            >
-              Cloud &amp; Headless Guide
-            </Link>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {deploymentModes.map((mode) => (
-              <div
-                key={mode.title}
-                className="rounded-xl border border-brand-bg-tertiary/80 bg-brand-bg-secondary/60 p-4"
-              >
-                <h4 className="whitespace-nowrap text-sm font-semibold text-brand-text-primary">
-                  {mode.title}
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-brand-text-secondary">
-                  {mode.detail}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>

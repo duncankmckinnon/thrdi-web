@@ -7,12 +7,12 @@ import { getAllDocs, getDocSlugs } from "@/lib/docs";
 const DOCS_DIR = path.join(process.cwd(), "content", "docs");
 
 describe("docs content integrity", () => {
-  it("loads all 19 docs with valid metadata and parents", () => {
+  it("loads all 23 docs with valid metadata and parents", () => {
     const docs = getAllDocs();
     const slugs = new Set(getDocSlugs());
     const bySlug = new Map(docs.map((doc) => [doc.slug, doc]));
 
-    expect(docs).toHaveLength(19);
+    expect(docs).toHaveLength(23);
     for (const childSlug of [
       "claude",
       "codex",
@@ -20,6 +20,8 @@ describe("docs content integrity", () => {
       "copilot",
       "antigravity",
       "grok",
+      "opencode",
+      "pi",
       "cloud-and-headless",
     ]) {
       expect(bySlug.get(childSlug)?.parent).toBe("tracing");
@@ -32,6 +34,25 @@ describe("docs content integrity", () => {
         expect(slugs.has(doc.parent)).toBe(true);
       }
     }
+  });
+
+  it("groups top-level docs into sidebar sections", () => {
+    const inSection = (section?: string) =>
+      getAllDocs()
+        .filter((doc) => !doc.parent && doc.section === section)
+        .map((doc) => doc.slug);
+
+    expect(inSection()).toEqual(["getting-started", "tracing"]);
+    expect(inSection("Local")).toEqual([
+      "search-tags",
+      "usage-tokens",
+      "evals",
+      "ui",
+      "skills",
+      "cli-reference",
+    ]);
+    expect(inSection("OpenTelemetry")).toEqual(["otel", "otel-backends", "logfire"]);
+    expect(inSection("Misc")).toEqual(["workbench"]);
   });
 
   it("has no broken internal /docs/<slug> links and no stale brew tap typo", () => {

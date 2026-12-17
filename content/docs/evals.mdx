@@ -1,7 +1,8 @@
 ---
 title: Evaluations & agent CLI
 description: Grade recorded sessions with LLM-as-judge rubrics or run ad-hoc investigations with thirdeye agent.
-order: 6
+order: 12
+section: Local
 ---
 
 thirdeye lets you grade a recorded session by dispatching one of your installed CLI agents (`claude`, `codex`, or a custom adapter in `<thirdeye_home>/eval-agents.yaml`) as an LLM-as-judge. Rubrics — called **eval definitions** — are named directive text bundled with sensible defaults and editable per-user. Results are append-only at `<session>/evals.jsonl` and per-turn findings anchor to the event `seq` they comment on, so `thirdeye events <id>` annotates its timeline with the findings inline.

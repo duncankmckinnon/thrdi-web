@@ -8,6 +8,7 @@ interface DocItem {
   slug: string;
   title: string;
   parent?: string;
+  section?: string;
 }
 
 interface SidebarProps {
@@ -18,16 +19,20 @@ function NavTree({
   docs,
   pathname,
   parentSlug,
+  section,
   depth,
   onNavigate,
 }: {
   docs: DocItem[];
   pathname: string;
   parentSlug?: string;
+  section?: string;
   depth: number;
   onNavigate: () => void;
 }) {
-  const items = docs.filter((d) => (parentSlug ? d.parent === parentSlug : !d.parent));
+  const items = docs.filter((d) =>
+    parentSlug ? d.parent === parentSlug : !d.parent && d.section === section,
+  );
   if (items.length === 0) return null;
 
   return (
@@ -125,14 +130,27 @@ export function Sidebar({ docs }: SidebarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
-  const navLinks = (
-    <NavTree
-      docs={docs}
-      pathname={pathname}
-      depth={0}
-      onNavigate={() => setIsOpen(false)}
-    />
-  );
+  // Pages without a section come first, then each section in page order.
+  const sections = [
+    undefined,
+    ...new Set(docs.flatMap((d) => (!d.parent && d.section ? [d.section] : []))),
+  ];
+  const navLinks = sections.map((section) => (
+    <div key={section ?? "start"} className={section ? "mt-6" : undefined}>
+      {section && (
+        <h2 className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-brand-text-muted">
+          {section}
+        </h2>
+      )}
+      <NavTree
+        docs={docs}
+        pathname={pathname}
+        section={section}
+        depth={0}
+        onNavigate={() => setIsOpen(false)}
+      />
+    </div>
+  ));
 
   return (
     <>

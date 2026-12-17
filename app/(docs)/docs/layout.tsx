@@ -12,6 +12,7 @@ export default function DocsLayout({
     slug: doc.slug,
     title: doc.title,
     parent: doc.parent,
+    section: doc.section,
   }));
 
   return (

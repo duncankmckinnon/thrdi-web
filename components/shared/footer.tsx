@@ -24,19 +24,15 @@ const columns = [
     links: [
       { label: "Getting Started", href: "/docs/getting-started" },
       { label: "Pydantic Logfire", href: "/docs/logfire" },
+      { label: "OpenTelemetry", href: "/docs/otel" },
       { label: "CLI Reference", href: "/docs/cli-reference" },
       { label: "Evals & Agent CLI", href: "/docs/evals" },
       { label: "Agent Skills", href: "/docs/skills" },
     ],
   },
   {
-    title: "Family",
+    title: "More",
     links: [
-      {
-        label: "workbench",
-        href: "https://wbcli.com",
-        external: true,
-      },
       {
         label: "GitHub Issues",
         href: "https://github.com/duncankmckinnon/thirdeye/issues",

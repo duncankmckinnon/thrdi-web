@@ -1,14 +1,15 @@
 ---
 title: Browser UI
 description: Local, loopback-only browser UI for exploring sessions, evals, token usage, and Logfire settings.
-order: 7
+order: 13
+section: Local
 ---
 
 `thirdeye ui` launches a local browser UI as a richer alternative to the CLI for exploring sessions, visualizing traces, tagging events, authoring evals, watching token spend over time, and managing Logfire credentials. The server is opt-in, binds loopback only, and reads/writes the same `<thirdeye_home>/` tree the CLI uses.
 
 <UIPreview />
 
-The preview above mirrors the sessions list at `/` — saved-views sidebar, filter form with the tag multi-select, the Ask panel, the eval batch bar, and the sessions table across all six platforms. Click a session id in the real UI to drill into its event tree.
+The preview above mirrors the sessions list at `/` — saved-views sidebar, filter form with the tag multi-select, the Ask panel, the eval batch bar, and the sessions table. Click a session id in the real UI to drill into its event tree.
 
 ## Install
 
@@ -40,7 +41,7 @@ By default (`--port 0`), thirdeye binds a free port on `127.0.0.1`, prints `thir
 
 ### Browse sessions
 
-The list at `/` shows every recorded session across all six platforms (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`), with filters for platform, cwd, status (`open` / `closed` / `stale`), date range, and a **tag multi-select** drawn from every tag in your history. Defaults to the last 7 days, newest first. The active filter persists in `localStorage`, so navigating away and back keeps your view.
+The list at `/` shows every recorded session across every platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`), with filters for platform, cwd, status (`open` / `closed` / `stale`), date range, and a **tag multi-select** drawn from every tag in your history. Defaults to the last 7 days, newest first. The active filter persists in `localStorage`, so navigating away and back keeps your view.
 
 ### Ask panel (agentic filters)
 
@@ -85,7 +86,7 @@ Two complementary cross-cuts ship in the UI:
 
 ### Settings
 
-`/settings` lets you view Logfire export status, paste a Logfire **Gateway key** (write token) when running in an environment where browser OAuth is unavailable, save an optional Logfire project dataset API key, or disable export without deleting your saved key.
+`/settings` lets you view Logfire export status, paste a Logfire **Gateway key** (write token) when running in an environment where browser OAuth is unavailable, save an optional Logfire project dataset API key, or disable export without deleting your saved key. Other destinations are managed with [`thirdeye otel`](/docs/otel).
 
 ## Keyboard shortcuts
 

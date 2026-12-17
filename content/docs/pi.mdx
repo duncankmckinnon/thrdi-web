@@ -1,0 +1,78 @@
+---
+title: Pi
+description: Capture Pi sessions with a small extension, including forks, branches, and the costs Pi calculates.
+order: 8
+parent: tracing
+---
+
+thirdeye captures **Pi** CLI sessions with a small extension that points thirdeye at Pi's own session files.
+
+## Install
+
+```bash
+thirdeye add --pi
+```
+
+Restart Pi afterward, or run `/reload` in it.
+
+## How capture works
+
+`thirdeye add --pi` writes a single file, `~/.pi/agent/extensions/thirdeye.js`. The extension only tells thirdeye that a session has moved. thirdeye then reads Pi's session file and adds whatever its local store does not have yet.
+
+| File | Default location | Override |
+|---|---|---|
+| Extension | `~/.pi/agent/extensions/thirdeye.js` | `PI_CODING_AGENT_DIR` |
+| Sessions | `~/.pi/agent/sessions/` | `PI_CODING_AGENT_SESSION_DIR` |
+
+thirdeye also follows an absolute `sessionDir` in Pi's `settings.json`.
+
+## Import existing sessions
+
+`sync` brings in sessions from before you installed thirdeye:
+
+```bash
+thirdeye pi sync                          # every session
+thirdeye pi sync --since 7d               # only recently updated sessions
+thirdeye pi sync <session-id>             # one session
+thirdeye pi sync --sessions-dir ./saved   # sessions kept somewhere else
+thirdeye pi sync --export                 # also export the imported turns
+```
+
+It is safe to repeat: only events that are not in the local store are added.
+
+Imported history stays on your machine unless you pass `--export`. Turns imported without it are not exported by a later sync, so pass `--export` on the first import if you want that history in [Logfire](/docs/logfire) or another [OpenTelemetry backend](/docs/otel).
+
+## What is captured
+
+- **Turns**: prompts, replies, reasoning, and the status each turn ended with. In the event log, `assistant_step` is one model response and `assistant_message` closes the turn.
+- **Tool calls**: arguments, results, errors, and timing, plus any usage a tool reports for model work it did itself.
+- **Tokens and cost**: costs are the ones Pi calculated, exported as `operation.cost`.
+- **Shell commands**: `!` commands are stored as `user_bash` events. `!!` commands, which Pi keeps from the model, are not stored.
+
+Completed turns are exported when they end, under `gen_ai.agent.name = "pi[<model>]"`.
+
+### Forks and branches
+
+- `/fork` and `/clone` start a new thirdeye session with `forked_from` in its metadata. It holds only what was added after the fork, because the earlier history belongs to the original session.
+- `/tree` stays in the same session and starts a new turn.
+
+### What stays out
+
+- Sessions started with `--no-session` leave no file, so they are not captured. Subagent extensions often run Pi this way; you still get the tool call that launched the subagent and any usage it reported.
+- Usage outside a turn, such as cache warming, `/compact`, and branch summaries, counts in `thirdeye usage` but is not exported.
+
+## Bundled skills
+
+```bash
+thirdeye skills add   # -> .agents/skills/
+```
+
+## Verify and detach
+
+```bash
+thirdeye list --platform pi --tree
+thirdeye usage --platform pi
+thirdeye remove --pi
+```
+
+`remove --pi` deletes the extension file and keeps captured sessions under `~/.thirdeye/traces/pi/`.

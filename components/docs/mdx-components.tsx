@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Mermaid } from "./mermaid";
 import { DiagramContainer } from "./diagram-container";
 import { UIPreview } from "./ui-preview";
@@ -11,9 +11,20 @@ function slugify(text: string): string {
     .replace(/[^a-z0-9-]/g, "");
 }
 
+// Headings can contain inline code, so collect text from nested elements too.
+function headingId(children: ReactNode): string {
+  const text = (node: ReactNode): string => {
+    if (typeof node === "string" || typeof node === "number") return String(node);
+    if (Array.isArray(node)) return node.map(text).join("");
+    if (isValidElement<{ children?: ReactNode }>(node)) return text(node.props.children);
+    return "";
+  };
+  return slugify(text(children));
+}
+
 export const mdxComponents: Record<string, React.ComponentType<any>> = {
   h1: (props: ComponentPropsWithoutRef<"h1">) => {
-    const id = typeof props.children === "string" ? slugify(props.children) : undefined;
+    const id = headingId(props.children);
     return (
       <h1
         id={id}
@@ -23,7 +34,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     );
   },
   h2: (props: ComponentPropsWithoutRef<"h2">) => {
-    const id = typeof props.children === "string" ? slugify(props.children) : undefined;
+    const id = headingId(props.children);
     return (
       <h2
         id={id}
@@ -33,7 +44,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     );
   },
   h3: (props: ComponentPropsWithoutRef<"h3">) => {
-    const id = typeof props.children === "string" ? slugify(props.children) : undefined;
+    const id = headingId(props.children);
     return (
       <h3
         id={id}
