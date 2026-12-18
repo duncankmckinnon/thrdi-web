@@ -32,7 +32,7 @@ export function InstallCommand({
       <div
         role="tablist"
         aria-label="Install method"
-        className="inline-flex items-center gap-1 rounded-full border border-brand-bg-tertiary bg-brand-bg-secondary p-1 font-mono text-xs"
+        className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-bg-secondary p-1 font-mono text-xs"
       >
         {(Object.keys(COMMANDS) as Method[]).map((m) => {
           const selected = m === method;
@@ -59,7 +59,7 @@ export function InstallCommand({
       </div>
 
       <div
-        className={`flex max-w-full items-center overflow-x-auto rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary font-mono ${SIZE_CLASSES[size]}`}
+        className={`flex max-w-full items-center overflow-x-auto rounded-xl border border-brand-border bg-brand-bg-secondary font-mono ${SIZE_CLASSES[size]}`}
       >
         <span className="text-brand-text-muted">$</span>
         <span className="whitespace-nowrap text-brand-text-primary">{command}</span>

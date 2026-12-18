@@ -59,7 +59,7 @@ export function Nav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-brand-bg-tertiary bg-brand-bg-primary/80 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 border-b border-brand-border bg-brand-bg-primary/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 xl:max-w-7xl">
         <div className="shrink-0">
           <Logo />
@@ -103,7 +103,7 @@ export function Nav() {
             href="https://github.com/duncankmckinnon/thirdeye"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-bg-tertiary px-3 py-1.5 text-sm text-brand-text-secondary hover:text-yellow-400 hover:border-yellow-400/50 transition-colors"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-border px-3 py-1.5 text-sm text-brand-text-secondary hover:text-yellow-400 hover:border-yellow-400/50 transition-colors"
           >
             <svg viewBox="0 0 16 16" className="h-4 w-4 fill-current" aria-hidden="true">
               <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
@@ -112,7 +112,7 @@ export function Nav() {
           </a>
           <Link
             href="/docs/getting-started"
-            className="shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className="shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-1.5 text-sm font-medium text-brand-bg-primary transition-opacity hover:opacity-90"
           >
             Get Started
           </Link>
@@ -131,7 +131,7 @@ export function Nav() {
 
       {/* Mobile dropdown */}
       {mobileMenuOpen && (
-        <div data-testid="mobile-menu" className="border-t border-brand-bg-tertiary px-4 pb-4 pt-2 md:hidden">
+        <div data-testid="mobile-menu" className="border-t border-brand-border px-4 pb-4 pt-2 md:hidden">
           <div className="flex flex-col gap-3">
             <Link
               href="/#platforms"
@@ -185,7 +185,7 @@ export function Nav() {
             </a>
             <Link
               href="/docs/getting-started"
-              className="mt-1 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-2 text-center text-sm font-medium text-white transition-opacity hover:opacity-90"
+              className="mt-1 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-2 text-center text-sm font-medium text-brand-bg-primary transition-opacity hover:opacity-90"
               onClick={() => setMobileMenuOpen(false)}
             >
               Get Started

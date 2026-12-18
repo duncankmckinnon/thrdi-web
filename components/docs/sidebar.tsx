@@ -36,7 +36,7 @@ function NavTree({
   if (items.length === 0) return null;
 
   return (
-    <ul className={depth > 0 ? "ml-3 mt-1 space-y-0.5 border-l border-brand-bg-tertiary/70 pl-2" : "space-y-1"}>
+    <ul className={depth > 0 ? "ml-3 mt-1 space-y-0.5 border-l border-brand-border/70 pl-2" : "space-y-1"}>
       {items.map((doc) => (
         <NavItem
           key={doc.slug}
@@ -172,7 +172,7 @@ export function Sidebar({ docs }: SidebarProps) {
 
       {/* Mobile sidebar */}
       <aside
-        className={`lg:hidden fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-[17.5rem] bg-brand-bg-primary border-r border-brand-bg-tertiary p-4 overflow-y-auto transition-transform ${
+        className={`lg:hidden fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-[17.5rem] bg-brand-bg-primary border-r border-brand-border p-4 overflow-y-auto transition-transform ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -180,7 +180,7 @@ export function Sidebar({ docs }: SidebarProps) {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-[17.5rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-brand-bg-tertiary p-4">
+      <aside className="hidden lg:block w-[17.5rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-brand-border p-4">
         <nav>{navLinks}</nav>
       </aside>
     </>

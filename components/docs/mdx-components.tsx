@@ -75,7 +75,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
   ),
   pre: (props: ComponentPropsWithoutRef<"pre">) => (
     <pre
-      className="bg-brand-bg-secondary border border-brand-bg-tertiary rounded-xl p-4 overflow-x-auto mb-4"
+      className="bg-brand-bg-secondary border border-brand-border rounded-xl p-4 overflow-x-auto mb-4"
       {...props}
     />
   ),
@@ -98,12 +98,12 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     />
   ),
   table: (props: ComponentPropsWithoutRef<"table">) => (
-    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary/30">
+    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-brand-border bg-brand-bg-secondary/30">
       <table className="w-full border-collapse text-left text-sm leading-relaxed text-brand-text-secondary" {...props} />
     </div>
   ),
   thead: (props: ComponentPropsWithoutRef<"thead">) => (
-    <thead className="border-b border-brand-bg-tertiary bg-brand-bg-secondary/80 text-xs uppercase tracking-wider text-brand-text-muted" {...props} />
+    <thead className="border-b border-brand-border bg-brand-bg-secondary/80 text-xs uppercase tracking-wider text-brand-text-muted" {...props} />
   ),
   th: (props: ComponentPropsWithoutRef<"th">) => (
     <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-brand-text-primary" {...props} />
@@ -115,7 +115,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
     />
   ),
   tr: (props: ComponentPropsWithoutRef<"tr">) => (
-    <tr className="border-b border-brand-bg-tertiary/60 last:border-b-0 transition-colors hover:bg-brand-bg-secondary/50" {...props} />
+    <tr className="border-b border-brand-border/60 last:border-b-0 transition-colors hover:bg-brand-bg-secondary/50" {...props} />
   ),
   Mermaid,
   DiagramContainer,

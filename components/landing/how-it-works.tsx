@@ -53,19 +53,19 @@ export function HowItWorks() {
 
         <div className="relative mt-20">
           {/* Connecting line — desktop only */}
-          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-brand-bg-tertiary to-transparent lg:block" />
+          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-brand-border to-transparent lg:block" />
 
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-8 2xl:gap-6">
             {steps.map((step, index) => (
               <div key={step.number} className="relative flex h-full flex-col items-center text-center">
                 {/* Step number badge */}
-                <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent-primary to-brand-accent-secondary text-white shadow-lg shadow-brand-accent-primary/25">
+                <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent-primary to-brand-accent-secondary text-brand-bg-primary shadow-lg shadow-brand-accent-primary/25">
                   {step.icon}
                 </div>
 
                 {/* Arrow — mobile only, between steps */}
                 {index < steps.length - 1 && (
-                  <div className="my-4 text-brand-bg-tertiary lg:hidden">
+                  <div className="my-4 text-brand-border lg:hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 5v14" />
                       <path d="m19 12-7 7-7-7" />
@@ -79,7 +79,7 @@ export function HowItWorks() {
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
                   {step.description}
                 </p>
-                <div className="mt-5 w-full overflow-x-auto whitespace-nowrap rounded-lg border border-brand-bg-tertiary bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs">
+                <div className="mt-5 w-full overflow-x-auto whitespace-nowrap rounded-lg border border-brand-border bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs">
                   <span className="text-brand-text-muted">$ </span>
                   <span className="text-brand-text-primary">{step.code}</span>
                 </div>

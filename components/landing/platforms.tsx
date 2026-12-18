@@ -124,7 +124,7 @@ export function SupportedPlatforms() {
           {platformCards.map((platform) => (
             <div
               key={platform.name}
-              className="flex flex-col justify-between rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary p-6 transition-colors hover:border-brand-accent-primary/40 xl:p-5"
+              className="flex flex-col justify-between rounded-xl border border-brand-border bg-brand-bg-secondary p-6 transition-colors hover:border-brand-accent-primary/40 xl:p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -149,7 +149,7 @@ export function SupportedPlatforms() {
               </div>
 
               <div className="mt-5 space-y-3">
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-bg-tertiary bg-brand-bg-primary px-3 py-2 font-mono text-xs xl:gap-1 xl:px-2 xl:text-[11px]">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-border bg-brand-bg-primary px-3 py-2 font-mono text-xs xl:gap-1 xl:px-2 xl:text-[11px]">
                   <span className="truncate text-brand-text-primary">
                     <span className="text-brand-text-muted">$ </span>
                     {platform.command}

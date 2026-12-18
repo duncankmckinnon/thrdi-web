@@ -49,7 +49,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-brand-bg-tertiary bg-brand-bg-primary">
+    <footer className="border-t border-brand-border bg-brand-bg-primary">
       <div className="mx-auto max-w-6xl px-4 py-12 xl:max-w-7xl">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-3">
           {columns.map((col) => (
@@ -84,7 +84,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 border-t border-brand-bg-tertiary pt-6 text-center text-sm text-brand-text-muted">
+        <div className="mt-10 border-t border-brand-border pt-6 text-center text-sm text-brand-text-muted">
           Built by Duncan McKinnon &middot; MIT License
         </div>
       </div>

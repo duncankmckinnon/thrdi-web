@@ -3,7 +3,7 @@ import { UIPreview } from "@/components/docs/ui-preview";
 
 function Command({ children }: { children: string }) {
   return (
-    <div className="mt-6 max-w-full overflow-x-auto rounded-lg border border-brand-bg-tertiary bg-brand-bg-primary px-4 py-2.5 text-left font-mono text-sm lg:text-xs">
+    <div className="mt-6 max-w-full overflow-x-auto rounded-lg border border-brand-border bg-brand-bg-primary px-4 py-2.5 text-left font-mono text-sm lg:text-xs">
       <span className="text-brand-text-muted">$ </span>
       <span className="whitespace-nowrap text-brand-text-primary">{children}</span>
     </div>
@@ -18,7 +18,7 @@ export function CtaFooter() {
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-3 xl:max-w-7xl">
         {/* Card 1 — Logfire */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-bg-tertiary bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Sync to Logfire
           </h3>
@@ -29,13 +29,13 @@ export function CtaFooter() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/docs/logfire"
-              className="whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
+              className="whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-brand-bg-primary shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
             >
               Set up Logfire
             </Link>
             <Link
               href="/docs/logfire-mcp"
-              className="whitespace-nowrap rounded-lg border border-brand-bg-tertiary px-4 py-3 text-sm font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
+              className="whitespace-nowrap rounded-lg border border-brand-border px-4 py-3 text-sm font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
             >
               Logfire MCP
             </Link>
@@ -43,7 +43,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 2 — OpenTelemetry */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-bg-tertiary bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Use any OTel backend
           </h3>
@@ -74,7 +74,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 3 — Cloud Agents */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-bg-tertiary bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Trace Cloud Agents
           </h3>
@@ -105,7 +105,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 4 — Open the UI */}
-        <div className="flex flex-col items-center overflow-hidden rounded-2xl border border-brand-bg-tertiary bg-brand-bg-secondary p-8 text-center lg:col-span-3">
+        <div className="flex flex-col items-center overflow-hidden rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center lg:col-span-3">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Open Thirdeye UI
           </h3>

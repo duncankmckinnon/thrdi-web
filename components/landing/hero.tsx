@@ -67,7 +67,7 @@ export function Hero() {
               href={platform.href}
               eventName="platform_guide_clicked"
               eventProps={{ platform: platform.id, source: "hero_pill" }}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-bg-tertiary bg-brand-bg-secondary/80 px-3.5 py-1 text-xs font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/50 hover:text-brand-text-primary"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-border bg-brand-bg-secondary/80 px-3.5 py-1 text-xs font-medium text-brand-text-secondary transition-colors hover:border-brand-accent-primary/50 hover:text-brand-text-primary"
             >
               <span>{platform.name}</span>
               {platform.isNew && (
@@ -88,13 +88,13 @@ export function Hero() {
         <div className="hero-fade mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/docs/getting-started"
-            className="whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
+            className="whitespace-nowrap rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-6 py-3 text-sm font-semibold text-brand-bg-primary shadow-lg shadow-brand-accent-primary/25 transition-all hover:shadow-brand-accent-primary/40 hover:brightness-110"
           >
             Get Started
           </Link>
           <Link
             href="https://github.com/duncankmckinnon/thirdeye"
-            className="whitespace-nowrap rounded-lg border border-brand-bg-tertiary px-6 py-3 text-sm font-semibold text-brand-text-primary transition-colors hover:bg-brand-bg-secondary"
+            className="whitespace-nowrap rounded-lg border border-brand-border px-6 py-3 text-sm font-semibold text-brand-text-primary transition-colors hover:bg-brand-bg-secondary"
           >
             View on GitHub
           </Link>
