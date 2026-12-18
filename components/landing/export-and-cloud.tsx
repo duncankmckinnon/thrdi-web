@@ -145,8 +145,8 @@ export function ExportAndCloud() {
                     href={link.href}
                     className={`whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
                       linkIndex === 0
-                        ? "bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary text-white hover:brightness-110"
-                        : "border border-brand-bg-tertiary text-brand-text-secondary hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
+                        ? "bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary text-brand-bg-primary hover:brightness-110"
+                        : "border border-brand-border text-brand-text-secondary hover:border-brand-accent-primary/40 hover:text-brand-text-primary"
                     }`}
                   >
                     {link.label}
@@ -155,8 +155,8 @@ export function ExportAndCloud() {
               </div>
             </div>
 
-            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary">
-              <div className="border-b border-brand-bg-tertiary px-4 py-3 text-xs text-brand-text-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+              <div className="border-b border-brand-border px-4 py-3 text-xs text-brand-text-secondary">
                 {panel.codeTitle}
               </div>
               <div className="space-y-5 overflow-x-auto p-6 font-mono text-[13px] leading-relaxed">

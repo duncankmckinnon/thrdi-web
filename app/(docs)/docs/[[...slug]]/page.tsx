@@ -94,12 +94,12 @@ export default async function DocsPage({ params }: PageProps) {
         {(prevDoc || nextDoc) && (
           <nav
             aria-label="Documentation pagination"
-            className="not-prose mt-14 grid grid-cols-1 gap-4 border-t border-brand-bg-tertiary pt-8 sm:grid-cols-2"
+            className="not-prose mt-14 grid grid-cols-1 gap-4 border-t border-brand-border pt-8 sm:grid-cols-2"
           >
             {prevDoc ? (
               <Link
                 href={`/docs/${prevDoc.slug}`}
-                className="flex min-w-0 flex-col rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary/50 p-4 transition-colors hover:border-brand-accent-primary/50"
+                className="flex min-w-0 flex-col rounded-xl border border-brand-border bg-brand-bg-secondary/50 p-4 transition-colors hover:border-brand-accent-primary/50"
               >
                 <span className="text-xs font-medium uppercase tracking-wider text-brand-text-muted">
                   Previous
@@ -114,7 +114,7 @@ export default async function DocsPage({ params }: PageProps) {
             {nextDoc ? (
               <Link
                 href={`/docs/${nextDoc.slug}`}
-                className="flex min-w-0 flex-col items-end rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary/50 p-4 text-right transition-colors hover:border-brand-accent-primary/50"
+                className="flex min-w-0 flex-col items-end rounded-xl border border-brand-border bg-brand-bg-secondary/50 p-4 text-right transition-colors hover:border-brand-accent-primary/50"
               >
                 <span className="text-xs font-medium uppercase tracking-wider text-brand-text-muted">
                   Next

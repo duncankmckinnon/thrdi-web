@@ -12,9 +12,10 @@ const config: Config = {
         brand: {
           bg: {
             primary: "#020617",
-            secondary: "#0a1a1f",
-            tertiary: "#0f2a31",
+            secondary: "#0e252d",
+            tertiary: "#143640",
           },
+          border: "#24555f",
           accent: {
             primary: "#14b8b8",
             secondary: "#22d3ee",
@@ -23,7 +24,7 @@ const config: Config = {
           text: {
             primary: "#ecfeff",
             secondary: "#94d8d8",
-            muted: "#5a8585",
+            muted: "#86b0b0",
           },
         },
       },

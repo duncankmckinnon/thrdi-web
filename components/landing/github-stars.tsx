@@ -47,7 +47,7 @@ export async function GitHubStars() {
       href={`https://github.com/${REPO}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="hero-fade inline-flex items-center gap-2 rounded-full border border-brand-bg-tertiary bg-brand-bg-secondary/80 px-4 py-1.5 text-sm text-brand-text-secondary transition-colors hover:border-brand-accent-primary/50 hover:text-brand-text-primary"
+      className="hero-fade inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-bg-secondary/80 px-4 py-1.5 text-sm text-brand-text-secondary transition-colors hover:border-brand-accent-primary/50 hover:text-brand-text-primary"
     >
       <svg
         viewBox="0 0 16 16"

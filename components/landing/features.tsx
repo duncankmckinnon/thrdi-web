@@ -96,7 +96,7 @@ export function Features() {
           {features.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-xl border border-brand-bg-tertiary bg-brand-bg-secondary p-6 transition-transform hover:-translate-y-1"
+              className="rounded-xl border border-brand-border bg-brand-bg-secondary p-6 transition-transform hover:-translate-y-1"
             >
               <div className="mb-4 inline-flex rounded-lg bg-brand-accent-primary/10 p-3 text-brand-accent-primary">
                 {feature.icon}
