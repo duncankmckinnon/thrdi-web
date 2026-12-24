@@ -3,6 +3,7 @@ import { Mermaid } from "./mermaid";
 import { DiagramContainer } from "./diagram-container";
 import { UIPreview } from "./ui-preview";
 import { TrackedDownloadLink } from "@/components/shared/tracked-link";
+import { ScaleToFit } from "@/components/shared/scale-to-fit";
 
 function slugify(text: string): string {
   return text
@@ -69,7 +70,7 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
   },
   code: (props: ComponentPropsWithoutRef<"code">) => (
     <code
-      className="bg-brand-bg-tertiary px-1.5 py-0.5 rounded text-sm font-mono"
+      className="bg-brand-bg-tertiary px-1.5 py-0.5 rounded text-sm font-mono box-decoration-clone"
       {...props}
     />
   ),
@@ -119,6 +120,11 @@ export const mdxComponents: Record<string, React.ComponentType<any>> = {
   ),
   Mermaid,
   DiagramContainer,
-  UIPreview,
+  // The mock-up is a fixed-width picture of the UI, so it shrinks to fit a phone.
+  UIPreview: () => (
+    <ScaleToFit minWidth={760} className="not-prose my-6 rounded-xl [&>div>div]:!m-0">
+      <UIPreview />
+    </ScaleToFit>
+  ),
   TrackedDownloadLink,
 };

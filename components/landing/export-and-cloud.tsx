@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CommandText } from "@/components/shared/command-text";
 
 interface Panel {
   id: string;
@@ -108,8 +109,8 @@ const panels: Panel[] = [
 
 export function ExportAndCloud() {
   return (
-    <section className="px-6 py-24 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-24 xl:max-w-7xl">
+    <section className="px-6 py-16 sm:py-24 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-16 sm:space-y-24 xl:max-w-7xl">
         {panels.map((panel, index) => (
           <div
             key={panel.id}
@@ -159,13 +160,15 @@ export function ExportAndCloud() {
               <div className="border-b border-brand-border px-4 py-3 text-xs text-brand-text-secondary">
                 {panel.codeTitle}
               </div>
-              <div className="space-y-5 overflow-x-auto p-6 font-mono text-[13px] leading-relaxed">
+              <div className="space-y-4 p-4 font-mono text-xs leading-relaxed sm:space-y-5 sm:overflow-x-auto sm:p-6 sm:text-[13px]">
                 {panel.code.map((line) => (
                   <div key={line.command}>
-                    <div className="whitespace-nowrap text-brand-text-muted">
+                    <div className="text-brand-text-muted sm:whitespace-nowrap">
                       {line.comment}
                     </div>
-                    <pre className="text-brand-text-primary">{line.command}</pre>
+                    <pre className="whitespace-pre-wrap text-brand-text-primary max-sm:-indent-[2ch] max-sm:pl-[2ch] sm:whitespace-pre">
+                      <CommandText text={line.command} />
+                    </pre>
                   </div>
                 ))}
               </div>

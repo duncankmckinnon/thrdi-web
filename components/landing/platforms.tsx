@@ -109,7 +109,7 @@ const platformCards: PlatformCard[] = [
 
 export function SupportedPlatforms() {
   return (
-    <section id="platforms" className="px-6 py-24 lg:px-8">
+    <section id="platforms" className="scroll-mt-14 px-6 py-16 sm:py-24 lg:px-8">
       <div className="mx-auto max-w-6xl xl:max-w-7xl">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold sm:text-4xl text-balance">
@@ -120,11 +120,11 @@ export function SupportedPlatforms() {
           </p>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
           {platformCards.map((platform) => (
             <div
               key={platform.name}
-              className="flex flex-col justify-between rounded-xl border border-brand-border bg-brand-bg-secondary p-6 transition-colors hover:border-brand-accent-primary/40 xl:p-5"
+              className="flex flex-col justify-between rounded-xl border border-brand-border bg-brand-bg-secondary p-5 transition-colors hover:border-brand-accent-primary/40 sm:p-6 xl:p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

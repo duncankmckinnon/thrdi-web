@@ -28,7 +28,7 @@ export function CodeExample() {
           <div
             role="tablist"
             aria-label="Workflow examples"
-            className="mt-8 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-brand-border bg-brand-bg-primary p-1 font-mono text-xs"
+            className="mt-8 flex flex-col gap-1 rounded-2xl border border-brand-border bg-brand-bg-primary p-1 font-mono text-xs sm:inline-flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:rounded-full"
           >
             {TABS.map((tab) => {
               const selected = tab.id === activeTab;
@@ -42,7 +42,7 @@ export function CodeExample() {
                     setActiveTab(tab.id);
                     trackEvent("workflow_tab_selected", { tab: tab.id });
                   }}
-                  className={`whitespace-nowrap rounded-full px-4 py-1.5 transition-colors ${
+                  className={`whitespace-nowrap rounded-xl px-4 py-2.5 transition-colors sm:rounded-full sm:py-1.5 ${
                     selected
                       ? "bg-brand-accent-primary/15 text-brand-accent-tertiary"
                       : "text-brand-text-muted hover:text-brand-text-primary"
@@ -56,15 +56,15 @@ export function CodeExample() {
         </div>
 
         {activeTab === "inspect" && (
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-2">
             {/* Left panel — Search and inspect */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   Search &amp; inspect across every platform
                 </span>
               </div>
-              <div className="overflow-x-auto whitespace-nowrap p-6 font-mono text-sm leading-relaxed">
+              <div className="overflow-x-auto whitespace-nowrap p-4 font-mono text-xs leading-relaxed sm:p-6 sm:text-sm">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
                   <span className="text-brand-text-primary">thirdeye search</span>{" "}
@@ -130,13 +130,13 @@ export function CodeExample() {
             </div>
 
             {/* Right panel — Evaluate & agent CLI */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   Evaluate &amp; investigate
                 </span>
               </div>
-              <div className="overflow-x-auto whitespace-nowrap p-6 font-mono text-sm leading-relaxed">
+              <div className="overflow-x-auto whitespace-nowrap p-4 font-mono text-xs leading-relaxed sm:p-6 sm:text-sm">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
                   <span className="text-brand-text-primary">thirdeye eval run sess_3f9e2a \</span>
@@ -179,15 +179,15 @@ export function CodeExample() {
         )}
 
         {activeTab === "logfire" && (
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-2">
             {/* Left panel — Live OTel span tree */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   Nested OpenTelemetry turn tree
                 </span>
               </div>
-              <pre className="overflow-x-auto p-6 font-mono text-xs leading-relaxed text-brand-text-secondary">
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <code>{`session  (trace_id=9e81c4..., service=antigravity)
 └─ invoke_agent  antigravity[gemini-3.1-pro]
    │  thirdeye.reasoning_effort = "high"
@@ -203,13 +203,13 @@ export function CodeExample() {
             </div>
 
             {/* Right panel — Logfire SQL */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   Logfire MCP SQL across every platform
                 </span>
               </div>
-              <pre className="overflow-x-auto p-6 font-mono text-xs leading-relaxed text-brand-text-secondary">
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <code>{`SELECT
   service_name,
   count(*) FILTER (WHERE span_name = 'invoke_agent') AS turns,
@@ -229,15 +229,15 @@ LIMIT 10;`}</code>
         )}
 
         {activeTab === "cloud" && (
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-2">
             {/* Left panel — In-VM project hooks */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   In-VM Cloud project hooks
                 </span>
               </div>
-              <div className="overflow-x-auto p-6 font-mono text-xs leading-relaxed text-brand-text-secondary">
+              <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
                   <span className="text-brand-text-primary">
@@ -265,13 +265,13 @@ LIMIT 10;`}</code>
             </div>
 
             {/* Right panel — OS background watcher */}
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
                   Automatic background Cloud watcher
                 </span>
               </div>
-              <div className="overflow-x-auto p-6 font-mono text-xs leading-relaxed text-brand-text-secondary">
+              <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
                   <span className="text-brand-text-primary">thirdeye grok cloud enable</span>

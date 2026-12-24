@@ -84,7 +84,7 @@ export default async function DocsPage({ params }: PageProps) {
 
   return (
     <div className="flex">
-      <article className="min-w-0 flex-1 prose prose-invert max-w-4xl px-6 py-10 sm:px-10 sm:py-12">
+      <article className="min-w-0 flex-1 prose prose-invert max-w-4xl break-words px-6 py-8 sm:px-10 sm:py-12">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-brand-text-primary mb-3 text-balance">
           {meta.title}
         </h1>

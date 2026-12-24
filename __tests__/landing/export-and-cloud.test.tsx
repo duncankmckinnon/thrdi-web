@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ExportAndCloud } from "@/components/landing/export-and-cloud";
+import { commandText } from "../helpers";
 
 describe("ExportAndCloud", () => {
   it("shows the export options and links to both guides", () => {
@@ -23,7 +24,7 @@ describe("ExportAndCloud", () => {
       "thirdeye copilot cloud init --with-workflow",
       "thirdeye grok cloud enable",
     ]) {
-      expect(screen.getByText(cmd)).toBeInTheDocument();
+      expect(screen.getByText(commandText(cmd))).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "Cloud & headless guide" })).toHaveAttribute("href", "/docs/cloud-and-headless");
   });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CopyButton } from "@/components/shared/copy-button";
+import { CommandText } from "@/components/shared/command-text";
 import { trackEvent } from "@/lib/analytics";
 
 type Method = "brew" | "uv" | "pipx" | "pip";
@@ -14,7 +15,7 @@ const COMMANDS: Record<Method, string> = {
 };
 
 const SIZE_CLASSES = {
-  lg: "gap-4 px-6 py-4 text-lg sm:text-xl",
+  lg: "gap-2 py-2 pl-4 pr-2 text-[clamp(0.6875rem,3.45vw,0.8125rem)] sm:gap-4 sm:px-6 sm:py-4 sm:text-xl",
   md: "gap-3 px-5 py-3 text-base",
   sm: "gap-3 px-4 py-2.5 text-sm",
 } as const;
@@ -28,7 +29,7 @@ export function InstallCommand({
   const command = COMMANDS[method];
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-col items-center gap-2">
       <div
         role="tablist"
         aria-label="Install method"
@@ -46,7 +47,7 @@ export function InstallCommand({
                 setMethod(m);
                 trackEvent("install_method_selected", { method: m });
               }}
-              className={`rounded-full px-3 py-1 transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 transition-colors sm:px-3 sm:py-1 ${
                 selected
                   ? "bg-brand-accent-primary/15 text-brand-accent-tertiary"
                   : "text-brand-text-muted hover:text-brand-text-primary"
@@ -59,15 +60,19 @@ export function InstallCommand({
       </div>
 
       <div
-        className={`flex max-w-full items-center overflow-x-auto rounded-xl border border-brand-border bg-brand-bg-secondary font-mono ${SIZE_CLASSES[size]}`}
+        data-size={size}
+        className={`flex max-w-full items-center rounded-xl border border-brand-border bg-brand-bg-secondary font-mono sm:overflow-x-auto ${SIZE_CLASSES[size]}`}
       >
-        <span className="text-brand-text-muted">$</span>
-        <span className="whitespace-nowrap text-brand-text-primary">{command}</span>
+        <span className="shrink-0 self-start text-brand-text-muted sm:self-auto">$</span>
+        {/* On a phone the command wraps so all of it stays visible. */}
+        <span className="min-w-0 text-left text-brand-text-primary sm:whitespace-nowrap">
+          <CommandText text={command} />
+        </span>
         <CopyButton
           text={command}
           trackName="install_command_copied"
           trackProps={{ method, source: "install_command" }}
-          className="ml-2 text-brand-text-muted hover:text-brand-text-primary transition-colors"
+          className="shrink-0 text-brand-text-muted hover:text-brand-text-primary transition-colors sm:ml-2"
         />
       </div>
     </div>

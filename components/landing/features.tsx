@@ -84,7 +84,7 @@ const features: { icon: ReactNode; title: string; description: ReactNode }[] = [
 
 export function Features() {
   return (
-    <section className="px-6 py-24 lg:px-8">
+    <section className="px-6 py-16 sm:py-24 lg:px-8">
       <div className="mx-auto max-w-6xl xl:max-w-7xl">
         <div className="text-center">
           <h2 className="text-3xl font-bold sm:text-4xl text-balance">
@@ -92,21 +92,23 @@ export function Features() {
           </h2>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-16 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {features.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-xl border border-brand-border bg-brand-bg-secondary p-6 transition-transform hover:-translate-y-1"
+              className="flex items-start gap-4 rounded-xl border border-brand-border bg-brand-bg-secondary p-5 transition-transform hover:-translate-y-1 sm:block sm:p-6"
             >
-              <div className="mb-4 inline-flex rounded-lg bg-brand-accent-primary/10 p-3 text-brand-accent-primary">
+              <div className="inline-flex shrink-0 rounded-lg bg-brand-accent-primary/10 p-2.5 text-brand-accent-primary sm:mb-4 sm:p-3">
                 {feature.icon}
               </div>
-              <h3 className="whitespace-nowrap text-base font-semibold text-brand-text-primary">
-                {feature.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-brand-text-secondary">
-                {feature.description}
-              </p>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-brand-text-primary lg:whitespace-nowrap">
+                  {feature.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-brand-text-secondary sm:mt-2">
+                  {feature.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>

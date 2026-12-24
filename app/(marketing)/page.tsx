@@ -26,13 +26,13 @@ export default function LandingPage() {
       <section className="bg-brand-bg-secondary/50">
         <HowItWorks />
       </section>
-      <section className="py-20">
+      <section className="py-16 sm:py-20">
         <CodeExample />
       </section>
-      <section className="py-20 bg-brand-bg-secondary/50">
+      <section className="bg-brand-bg-secondary/50 sm:py-20">
         <Features />
       </section>
-      <section className="py-16">
+      <section className="sm:py-16">
         <CtaFooter />
       </section>
     </>
