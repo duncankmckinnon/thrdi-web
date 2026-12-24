@@ -156,9 +156,19 @@ export function Sidebar({ docs }: SidebarProps) {
     <>
       {/* Mobile toggle */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed bottom-4 right-4 z-50 bg-brand-accent-primary text-brand-bg-primary px-4 py-2 rounded-full shadow-lg font-medium"
+        aria-expanded={isOpen}
+        aria-controls="docs-mobile-nav"
+        className="lg:hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex items-center gap-2 rounded-full bg-brand-accent-primary px-4 py-2.5 text-sm font-semibold text-brand-bg-primary shadow-lg shadow-black/40"
       >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
+          {isOpen ? (
+            <path d="M6 6l12 12M18 6L6 18" />
+          ) : (
+            <path d="M4 7h16M4 12h16M4 17h10" />
+          )}
+        </svg>
         {isOpen ? "Close" : "Menu"}
       </button>
 
@@ -172,8 +182,9 @@ export function Sidebar({ docs }: SidebarProps) {
 
       {/* Mobile sidebar */}
       <aside
-        className={`lg:hidden fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-[17.5rem] bg-brand-bg-primary border-r border-brand-border p-4 overflow-y-auto transition-transform ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        id="docs-mobile-nav"
+        className={`lg:hidden fixed top-14 bottom-0 left-0 z-40 w-[min(17.5rem,85vw)] overflow-y-auto overscroll-contain border-r border-brand-border bg-brand-bg-primary px-4 pb-24 pt-4 transition-[transform,visibility] duration-200 ${
+          isOpen ? "translate-x-0" : "invisible -translate-x-full"
         }`}
       >
         <nav>{navLinks}</nav>

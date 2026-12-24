@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { UIPreview } from "@/components/docs/ui-preview";
+import { CommandText } from "@/components/shared/command-text";
+import { ScaleToFit } from "@/components/shared/scale-to-fit";
 
 function Command({ children }: { children: string }) {
   return (
-    <div className="mt-6 max-w-full overflow-x-auto rounded-lg border border-brand-border bg-brand-bg-primary px-4 py-2.5 text-left font-mono text-sm lg:text-xs">
-      <span className="text-brand-text-muted">$ </span>
-      <span className="whitespace-nowrap text-brand-text-primary">{children}</span>
+    <div className="mt-6 flex max-w-full gap-2 rounded-lg border border-brand-border bg-brand-bg-primary px-4 py-2.5 text-left font-mono text-[13px] sm:overflow-x-auto sm:text-sm lg:text-xs">
+      <span className="shrink-0 text-brand-text-muted">$</span>
+      <span className="min-w-0 text-brand-text-primary sm:whitespace-nowrap">
+        <CommandText text={children} />
+      </span>
     </div>
   );
 }
 
 export function CtaFooter() {
   return (
-    <section className="relative overflow-hidden px-6 py-24 lg:px-8">
+    <section className="relative overflow-hidden px-6 py-16 sm:py-24 lg:px-8">
       {/* Gradient background */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-bg-primary via-brand-bg-secondary to-brand-bg-primary" />
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-3 xl:max-w-7xl">
         {/* Card 1 — Logfire */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-6 text-center sm:p-8">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Sync to Logfire
           </h3>
@@ -43,7 +47,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 2 — OpenTelemetry */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-6 text-center sm:p-8">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Use any OTel backend
           </h3>
@@ -74,7 +78,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 3 — Cloud Agents */}
-        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-brand-border bg-brand-bg-secondary p-6 text-center sm:p-8">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Trace Cloud Agents
           </h3>
@@ -105,7 +109,7 @@ export function CtaFooter() {
         </div>
 
         {/* Card 4 — Open the UI */}
-        <div className="flex flex-col items-center overflow-hidden rounded-2xl border border-brand-border bg-brand-bg-secondary p-8 text-center lg:col-span-3">
+        <div className="flex flex-col items-center overflow-hidden rounded-2xl border border-brand-border bg-brand-bg-secondary p-6 text-center sm:p-8 lg:col-span-3">
           <h3 className="text-2xl font-bold text-brand-text-primary">
             Open Thirdeye UI
           </h3>
@@ -113,9 +117,9 @@ export function CtaFooter() {
             Explore sessions from every agent, stream live SSE trees, dispatch batch evals, inspect usage charts, and manage settings locally.
           </p>
           <Command>thirdeye ui</Command>
-          <div className="mt-6 w-full overflow-x-auto rounded-xl [&>div]:!m-0 [&>div]:min-w-[760px]">
+          <ScaleToFit minWidth={760} className="mt-6 w-full rounded-xl [&>div>div]:!m-0">
             <UIPreview />
-          </div>
+          </ScaleToFit>
           <Link
             href="/docs/ui"
             className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:border-brand-accent-secondary hover:bg-brand-accent-secondary/10"

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CommandText } from "@/components/shared/command-text";
 
 const steps: { number: string; title: string; description: ReactNode; code: string; icon: ReactNode }[] = [
   {
@@ -45,17 +46,17 @@ const steps: { number: string; title: string; description: ReactNode; code: stri
 
 export function HowItWorks() {
   return (
-    <section className="px-6 pb-28 pt-24 lg:px-8 sm:pt-28">
+    <section className="px-6 pb-16 pt-16 sm:pb-28 sm:pt-28 lg:px-8">
       <div className="mx-auto max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem]">
         <div className="text-center">
           <h2 className="text-3xl font-bold sm:text-4xl">How it works</h2>
         </div>
 
-        <div className="relative mt-20">
+        <div className="relative mt-12 sm:mt-20">
           {/* Connecting line — desktop only */}
           <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-brand-border to-transparent lg:block" />
 
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-8 2xl:gap-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8 2xl:gap-6">
             {steps.map((step, index) => (
               <div key={step.number} className="relative flex h-full flex-col items-center text-center">
                 {/* Step number badge */}
@@ -63,26 +64,28 @@ export function HowItWorks() {
                   {step.icon}
                 </div>
 
+                <h3 className="mt-5 text-lg font-semibold text-brand-text-primary sm:mt-6 lg:whitespace-nowrap">
+                  {step.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
+                  {step.description}
+                </p>
+                <div className="mt-5 flex w-full gap-2 rounded-lg border border-brand-border bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs sm:overflow-x-auto sm:whitespace-nowrap">
+                  <span className="shrink-0 text-brand-text-muted">$</span>
+                  <span className="min-w-0 text-brand-text-primary">
+                    <CommandText text={step.code} />
+                  </span>
+                </div>
+
                 {/* Arrow — mobile only, between steps */}
                 {index < steps.length - 1 && (
-                  <div className="my-4 text-brand-border lg:hidden">
+                  <div aria-hidden="true" className="mt-6 text-brand-border lg:hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 5v14" />
                       <path d="m19 12-7 7-7-7" />
                     </svg>
                   </div>
                 )}
-
-                <h3 className="mt-6 text-lg font-semibold text-brand-text-primary lg:whitespace-nowrap">
-                  {step.title}
-                </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
-                  {step.description}
-                </p>
-                <div className="mt-5 w-full overflow-x-auto whitespace-nowrap rounded-lg border border-brand-border bg-brand-bg-secondary px-3 py-2 text-left font-mono text-xs">
-                  <span className="text-brand-text-muted">$ </span>
-                  <span className="text-brand-text-primary">{step.code}</span>
-                </div>
               </div>
             ))}
           </div>

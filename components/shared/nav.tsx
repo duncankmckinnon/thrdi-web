@@ -60,7 +60,7 @@ export function Nav() {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-brand-border bg-brand-bg-primary/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 xl:max-w-7xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 xl:max-w-7xl">
         <div className="shrink-0">
           <Logo />
         </div>
@@ -121,9 +121,10 @@ export function Nav() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          className="text-brand-text-secondary hover:text-brand-text-primary md:hidden"
+          className="-mr-2 rounded-lg p-2 text-brand-text-secondary hover:text-brand-text-primary md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <CloseIcon /> : <HamburgerIcon />}
         </button>
@@ -131,32 +132,32 @@ export function Nav() {
 
       {/* Mobile dropdown */}
       {mobileMenuOpen && (
-        <div data-testid="mobile-menu" className="border-t border-brand-border px-4 pb-4 pt-2 md:hidden">
-          <div className="flex flex-col gap-3">
+        <div data-testid="mobile-menu" className="border-t border-brand-border bg-brand-bg-primary px-4 pb-4 pt-2 md:hidden">
+          <div className="flex flex-col">
             <Link
               href="/#platforms"
-              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              className="py-2.5 text-base text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Platforms
             </Link>
             <Link
               href="/#export"
-              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              className="py-2.5 text-base text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Export
             </Link>
             <Link
               href="/#cloud"
-              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              className="py-2.5 text-base text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Cloud &amp; VMs
             </Link>
             <Link
               href="/docs"
-              className="text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              className="py-2.5 text-base text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Docs
@@ -165,7 +166,7 @@ export function Nav() {
               href="https://github.com/duncankmckinnon/thirdeye"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-brand-text-secondary hover:text-brand-text-primary transition-colors"
+              className="flex items-center gap-2 py-2.5 text-base text-brand-text-secondary hover:text-brand-text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               <GitHubIcon />
@@ -175,7 +176,7 @@ export function Nav() {
               href="https://github.com/duncankmckinnon/thirdeye"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-brand-text-secondary hover:text-yellow-400 transition-colors"
+              className="flex items-center gap-2 py-2.5 text-base text-brand-text-secondary hover:text-yellow-400 transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               <svg viewBox="0 0 16 16" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -185,7 +186,7 @@ export function Nav() {
             </a>
             <Link
               href="/docs/getting-started"
-              className="mt-1 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-2 text-center text-sm font-medium text-brand-bg-primary transition-opacity hover:opacity-90"
+              className="mt-2 rounded-lg bg-gradient-to-r from-brand-accent-primary to-brand-accent-secondary px-4 py-3 text-center text-sm font-semibold text-brand-bg-primary transition-opacity hover:opacity-90"
               onClick={() => setMobileMenuOpen(false)}
             >
               Get Started

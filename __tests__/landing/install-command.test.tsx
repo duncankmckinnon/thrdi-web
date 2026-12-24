@@ -11,6 +11,7 @@ vi.mock("@vercel/analytics", () => ({
 }));
 
 import { InstallCommand } from "@/components/landing/install-command";
+import { commandText } from "../helpers";
 
 const BREW = "brew install duncankmckinnon/tap/thirdeye";
 const UV = "uv tool install thrdi";
@@ -34,7 +35,7 @@ describe("InstallCommand", () => {
 
   it("defaults to the brew command", () => {
     render(<InstallCommand />);
-    expect(screen.getByText(BREW)).toBeInTheDocument();
+    expect(screen.getByText(commandText(BREW))).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "brew" })).toHaveAttribute(
       "aria-selected",
       "true"
@@ -46,19 +47,19 @@ describe("InstallCommand", () => {
     render(<InstallCommand />);
 
     await user.click(screen.getByRole("tab", { name: "uv" }));
-    expect(screen.getByText(UV)).toBeInTheDocument();
-    expect(screen.queryByText(BREW)).not.toBeInTheDocument();
+    expect(screen.getByText(commandText(UV))).toBeInTheDocument();
+    expect(screen.queryByText(commandText(BREW))).not.toBeInTheDocument();
     expect(mockTrack).toHaveBeenCalledWith("install_method_selected", {
       method: "uv",
     });
 
     await user.click(screen.getByRole("tab", { name: "pipx" }));
-    expect(screen.getByText(PIPX)).toBeInTheDocument();
-    expect(screen.queryByText(UV)).not.toBeInTheDocument();
+    expect(screen.getByText(commandText(PIPX))).toBeInTheDocument();
+    expect(screen.queryByText(commandText(UV))).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "pip" }));
-    expect(screen.getByText(PIP)).toBeInTheDocument();
-    expect(screen.queryByText(PIPX)).not.toBeInTheDocument();
+    expect(screen.getByText(commandText(PIP))).toBeInTheDocument();
+    expect(screen.queryByText(commandText(PIPX))).not.toBeInTheDocument();
   });
 
   it("moves aria-selected to the active tab", async () => {
@@ -93,6 +94,6 @@ describe("InstallCommand", () => {
 
   it("applies the requested size to the command box", () => {
     const { container } = render(<InstallCommand size="lg" />);
-    expect(container.querySelector(".text-lg")).toBeInTheDocument();
+    expect(container.querySelector('[data-size="lg"]')).toHaveClass("sm:text-xl");
   });
 });
