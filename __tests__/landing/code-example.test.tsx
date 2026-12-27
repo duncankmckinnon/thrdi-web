@@ -56,7 +56,7 @@ describe("CodeExample", () => {
 
     expect(cloudTab).toHaveAttribute("aria-selected", "true");
     expect(
-      screen.getByText("thirdeye grok cloud init --with-environment"),
+      screen.getByText("thirdeye cloud add --grok --cursor"),
     ).toBeInTheDocument();
     expect(mockTrack).toHaveBeenCalledWith("workflow_tab_selected", {
       tab: "cloud",

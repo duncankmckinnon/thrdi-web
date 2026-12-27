@@ -85,19 +85,19 @@ const panels: Panel[] = [
           "Add usage and cost from the Cursor Team and Enterprise Admin API.",
       },
     ],
-    codeTitle: "Three ways to start",
+    codeTitle: "One command, any platform",
     code: [
       {
-        comment: "# Hooks for Grok Build and Cursor cloud VMs",
-        command: "thirdeye grok cloud init --with-environment",
+        comment: "# Grok Build and Cursor Cloud Agents",
+        command: "thirdeye cloud add --grok --cursor",
       },
       {
-        comment: "# Hooks for the Copilot Coding Agent",
-        command: "thirdeye copilot cloud init --with-workflow",
+        comment: "# The Copilot Coding Agent",
+        command: "thirdeye cloud add --copilot",
       },
       {
-        comment: "# Or watch Grok Build and Cursor runs from here",
-        command: "thirdeye grok cloud enable",
+        comment: "# Claude Code cloud sessions",
+        command: "thirdeye cloud add --claude",
       },
     ],
     links: [

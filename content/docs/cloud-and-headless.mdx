@@ -9,16 +9,16 @@ Beyond interactive workstation sessions, thirdeye supports unattended Linux bot 
 
 ## Choose your mode
 
-| Mode | Where it runs | Primary setup | Logfire required? |
+| Mode | Where it runs | Setup | Logfire |
 |---|---|---|---|
-| **1. Local CLI / IDE** | Developer workstation | `thirdeye add --grok` / `--cursor` | No (persists to `<thirdeye_home>`) |
-| **2. Headless Linux VM** | Long-lived VM or service account | `thirdeye add --grok` + `THIRDEYE_LOGFIRE_TOKEN` | Recommended (no browser OAuth) |
-| **3. Cloud In-VM Hooks** | Ephemeral Cloud Agent VMs | `thirdeye grok cloud init --with-environment` + Runtime Secrets | Yes (`THIRDEYE_LOGFIRE_TOKEN` + `THIRDEYE_OTEL_SYNC=1`) |
-| **4. Cloud Watcher** | Operator workstation or collector host | `thirdeye setup` or `thirdeye grok cloud enable` | Optional (`--no-export` skips Logfire) |
+| **1. Local CLI / IDE** | Workstation | `thirdeye add --grok` | Not needed |
+| **2. Headless Linux VM** | Long-lived VM | `thirdeye add --grok` | Recommended |
+| **3. Cloud in-VM hooks** | Cloud Agent VMs | `thirdeye cloud add --grok` | Required |
+| **4. Cloud watcher** | Workstation | `thirdeye cloud add --grok` | Optional |
 
-Every `thirdeye grok ...` subcommand is also available under `thirdeye cursor ...` as an identical alias.
+`thirdeye cloud add` covers modes 3 and 4 in one command: it writes the repository hooks and starts the watcher. The same command sets up [Claude Code](/docs/claude#cloud-sessions) and [Copilot](/docs/copilot#copilot-coding-agent) cloud capture; see [`thirdeye cloud`](/docs/cli-reference#cloud-agents).
 
-This page covers Grok Build and Cursor. For Claude Code cloud sessions, see [Claude Code cloud sessions](/docs/claude#cloud-sessions). For the Copilot Coding Agent, see [Copilot Coding Agent](/docs/copilot#copilot-coding-agent).
+This page covers Grok Build and Cursor. Every `thirdeye grok ...` subcommand is also available under `thirdeye cursor ...` as an identical alias.
 
 The [`thirdeye-cloud-setup`](/docs/skills#thirdeye-cloud-setup) skill lets an agent walk you through any of these.
 
@@ -56,14 +56,16 @@ Use in-VM project hooks when agents execute inside ephemeral Cloud VMs backed by
 ### Scaffold project hooks
 
 ```bash
-thirdeye grok cloud init --dir /path/to/repo --with-environment
+thirdeye cloud add --grok --cursor --dir /path/to/repo
 ```
+
+Name `--grok`, `--cursor`, or both. `--no-watcher` writes the hooks without starting the watcher.
 
 Commit the generated files to your repository's default branch:
 
 - **`.grok/hooks/thirdeye.json` & `.grok/hooks/thirdeye_hook.sh`** — registers the 13 passive Grok Build lifecycle events invoking `sh .grok/hooks/thirdeye_hook.sh`.
 - **`.cursor/hooks.json` & `.cursor/hooks/thirdeye_hook.sh`** — registers the 14 Cloud-supported Agents Window lifecycle events (`beforeSubmitPrompt`, `afterAgentResponse`, `afterAgentThought`, `beforeShellExecution`, `afterShellExecution`, `beforeReadFile`, `afterFileEdit`, `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`, `preCompact`, `stop`) with `"failClosed": false`.
-- **`.cursor/environment.json`** (`--with-environment`) — creates or chains onto an existing `install` command (preserving `start` and other keys) to prepend `$HOME/.local/bin:$HOME/.cargo/bin` to `PATH`, bootstrap `uv` if missing, and run `uv tool install --quiet thrdi`. Because `uv` provisions standalone Python >= 3.11 automatically, this works even on minimal containers without system `python3` or `pip`.
+- **`.cursor/environment.json`** (left out with `--no-install`) — creates or chains onto an existing `install` command (preserving `start` and other keys) to prepend `$HOME/.local/bin:$HOME/.cargo/bin` to `PATH`, bootstrap `uv` if missing, and run `uv tool install --quiet thrdi`. Because `uv` provisions standalone Python >= 3.11 automatically, this works even on minimal containers without system `python3` or `pip`.
 
 ### Fail-open shims & deduplication
 
@@ -86,10 +88,10 @@ Add these Runtime Secrets in your Grok Build / Cursor Cloud Agent settings:
 ### Remove project hooks
 
 ```bash
-thirdeye grok cloud remove --dir /path/to/repo
+thirdeye cloud remove --grok --cursor --dir /path/to/repo
 ```
 
-This removes thirdeye's entries and `/bin/sh` shims from both `.grok/hooks/` and `.cursor/` while intentionally leaving `.cursor/environment.json` untouched so unrelated container build steps remain intact.
+This removes thirdeye's entries and `/bin/sh` shims from `.grok/hooks/` and `.cursor/` while intentionally leaving `.cursor/environment.json` untouched so unrelated container build steps remain intact.
 
 ## Background watcher & host-side sync
 
@@ -97,12 +99,12 @@ Use this on your workstation or a collector host to monitor Cloud Agent runs and
 
 ### Automatic background watcher
 
-Run `thirdeye setup` and confirm the Cloud Agents step, or enable it directly:
+`thirdeye cloud add --grok` starts it, and so does `thirdeye setup` at the Cloud Agents step. To manage it without touching a repository:
 
 ```bash
-thirdeye grok cloud enable [--api-key KEY] [--admin-api-key ADMIN_KEY] [--interval 15]
-thirdeye grok cloud status
-thirdeye grok cloud disable [--clear-keys]
+thirdeye cloud add --grok --no-hooks                 # asks for a Cloud API key, then starts the watcher
+thirdeye cloud status --grok                         # credential, watcher, and sync state
+thirdeye cloud remove --grok --watcher --no-hooks    # stop it (--clear-credentials removes the keys)
 ```
 
 How the watcher runs on each OS:
@@ -115,7 +117,7 @@ The service runs `thirdeye grok watch --service`, holding a single-instance lock
 
 ### API credentials
 
-Set credentials via `thirdeye grok cloud enable` (saved with `0600` permissions under `cursor:` in `<thirdeye_home>/config.yaml`) or environment variables:
+`thirdeye cloud add --grok` asks for a Cloud API key and an optional Admin API key (saved with `0600` permissions under `cursor:` in `<thirdeye_home>/config.yaml`). They can also come from environment variables:
 
 | Env var | `config.yaml` key | Purpose |
 |---|---|---|
@@ -126,6 +128,10 @@ Set credentials via `thirdeye grok cloud enable` (saved with `0600` permissions 
 ### Manual and foreground sync commands
 
 ```bash
+# Pull every cloud platform once, or list what has arrived
+thirdeye cloud sync [--grok] [--since 7d]
+thirdeye cloud list --grok --tree
+
 # Inspect local/project hook state, redacted key status, watcher service, and sync high-water mark
 thirdeye grok status
 
@@ -146,4 +152,4 @@ When an Admin API key is configured (and `--no-usage` is not passed), `sync`, `w
 ## Security & secrets hygiene
 
 - Never commit `THIRDEYE_LOGFIRE_TOKEN`, `CURSOR_API_KEY`, or `CURSOR_ADMIN_API_KEY` into `.cursor/environment.json`, `.cursor/hooks.json`, `.grok/hooks/thirdeye.json`, or repository files. Store them only in Cloud Agent Runtime Secrets, process environment variables, or `<thirdeye_home>/config.yaml` (`0600`).
-- `thirdeye grok status` and `thirdeye grok cloud status` print boolean configuration indicators only — raw API keys are never echoed.
+- `thirdeye grok status` and `thirdeye cloud status` print boolean configuration indicators only — raw API keys are never echoed.

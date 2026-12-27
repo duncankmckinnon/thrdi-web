@@ -11,7 +11,7 @@ thirdeye captures **Copilot** in three places, each with its own setup command:
 |---|---|
 | Copilot CLI | `thirdeye add --copilot` |
 | VS Code Copilot Chat | `thirdeye copilot vscode install` |
-| Copilot Coding Agent (cloud) | `thirdeye copilot cloud init` |
+| Copilot Coding Agent (cloud) | `thirdeye cloud add --copilot` |
 
 ## Copilot CLI
 
@@ -37,17 +37,19 @@ thirdeye copilot vscode remove    # undo the settings change
 ## Copilot Coding Agent
 
 ```bash
-thirdeye copilot cloud init --with-workflow
+thirdeye cloud add --copilot
 ```
 
 Run this in a repository, then commit the files it creates:
 
 - `.github/hooks/thirdeye.json` and `.github/hooks/thirdeye_hook.sh` — the hooks and a small shell wrapper.
-- `.github/workflows/copilot-setup-steps.yml` (`--with-workflow`) — installs thirdeye in the agent's environment and passes it a `THIRDEYE_LOGFIRE_TOKEN` repository secret.
+- `.github/workflows/copilot-setup-steps.yml` — installs thirdeye in the agent's environment and passes it a `THIRDEYE_LOGFIRE_TOKEN` repository secret.
 
 Cloud sessions are tagged `cloud`, and their spans are sent before the environment shuts down. On your own machine, these repository hooks step aside when your user-level Copilot hooks are installed, so nothing is recorded twice.
 
-Use `--project-dir PATH` for another repository. `thirdeye copilot cloud status` shows what is installed and `thirdeye copilot cloud remove` removes it.
+If the repository already has its own `copilot-setup-steps.yml`, thirdeye leaves it as it is; add a step to it that runs `uv tool install thrdi`. `thirdeye cloud setup --copilot` prints the workflow, and `--no-install` skips writing it.
+
+Use `--dir PATH` for another repository. `thirdeye cloud status --copilot` shows what is installed and `thirdeye cloud remove --copilot` removes it. See [`thirdeye cloud`](/docs/cli-reference#cloud-agents) for every option.
 
 ## Background watcher
 

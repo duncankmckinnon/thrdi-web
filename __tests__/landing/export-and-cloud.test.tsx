@@ -20,9 +20,9 @@ describe("ExportAndCloud", () => {
 
     expect(screen.getByRole("heading", { name: "Trace agents in the cloud" })).toBeInTheDocument();
     for (const cmd of [
-      "thirdeye grok cloud init --with-environment",
-      "thirdeye copilot cloud init --with-workflow",
-      "thirdeye grok cloud enable",
+      "thirdeye cloud add --grok --cursor",
+      "thirdeye cloud add --copilot",
+      "thirdeye cloud add --claude",
     ]) {
       expect(screen.getByText(commandText(cmd))).toBeInTheDocument();
     }
