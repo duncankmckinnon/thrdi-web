@@ -234,22 +234,24 @@ LIMIT 10;`}</code>
             <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
-                  In-VM Cloud project hooks
+                  Repository hooks and watcher, one command
                 </span>
               </div>
               <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
                   <span className="text-brand-text-primary">
-                    thirdeye grok cloud init --with-environment
+                    thirdeye cloud add --grok --cursor
                   </span>
                 </div>
                 <div className="mt-3 space-y-1 text-brand-text-muted">
-                  <div>Installed Grok Cloud hook shim: .grok/hooks/thirdeye_hook.sh</div>
-                  <div>Updated Grok Cloud hooks config: .grok/hooks/thirdeye.json</div>
-                  <div>Installed Cursor Cloud hook shim: .cursor/hooks/thirdeye_hook.sh</div>
-                  <div>Updated Cursor hooks config: .cursor/hooks.json</div>
-                  <div>Updated Cursor environment config: .cursor/environment.json</div>
+                  <div>Grok Build hooks</div>
+                  <div>&nbsp;&nbsp;Wrote .grok/hooks/thirdeye.json</div>
+                  <div>Cursor hooks</div>
+                  <div>&nbsp;&nbsp;Wrote .cursor/hooks.json</div>
+                  <div>&nbsp;&nbsp;Wrote .cursor/environment.json</div>
+                  <div>Cursor and Grok Build watcher</div>
+                  <div>&nbsp;&nbsp;Watcher started (launchd)</div>
                 </div>
                 <div className="mt-4 text-brand-accent-secondary">
                   # Cloud Runtime Secrets:
@@ -268,27 +270,28 @@ LIMIT 10;`}</code>
             <div className="min-w-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg-secondary">
               <div className="flex items-center border-b border-brand-border px-4 py-3">
                 <span className="whitespace-nowrap rounded bg-brand-bg-tertiary px-2 py-1 text-xs text-brand-text-secondary">
-                  Automatic background Cloud watcher
+                  Check and pull from your machine
                 </span>
               </div>
               <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-brand-text-secondary sm:p-6">
                 <div>
                   <span className="text-brand-text-muted">$</span>{" "}
-                  <span className="text-brand-text-primary">thirdeye grok cloud enable</span>
+                  <span className="text-brand-text-primary">thirdeye cloud sync --grok</span>
                 </div>
                 <div className="mt-1 text-green-400">
-                  Cloud background watcher enabled (interval=15.0s, launchd)
+                  2 agents, 5 runs: 3 synced, 1 skipped, 1 active, 0 errored
                 </div>
 
                 <div className="mt-4">
                   <span className="text-brand-text-muted">$</span>{" "}
-                  <span className="text-brand-text-primary">thirdeye grok cloud status</span>
+                  <span className="text-brand-text-primary">thirdeye cloud status --grok</span>
                 </div>
                 <div className="mt-2 space-y-1 text-brand-text-muted">
-                  <div>Cloud API key configured: True</div>
-                  <div>Cloud Admin API key configured: True</div>
-                  <div>Synced cloud sessions: 24</div>
-                  <div>Background watcher: installed=True running=True backend=launchd</div>
+                  <div>Grok Build</div>
+                  <div>&nbsp;&nbsp;hooks : installed in /repo</div>
+                  <div>&nbsp;&nbsp;watcher : running (launchd)</div>
+                  <div>&nbsp;&nbsp;credential : Cloud API key saved</div>
+                  <div>&nbsp;&nbsp;sessions : 24</div>
                 </div>
               </div>
             </div>

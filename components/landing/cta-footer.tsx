@@ -85,7 +85,7 @@ export function CtaFooter() {
           <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-text-secondary text-pretty">
             Follow Grok Build and Cursor cloud runs from your machine, or add hooks to a repository to trace them from inside the VM.
           </p>
-          <Command>thirdeye grok cloud enable</Command>
+          <Command>thirdeye cloud add --grok</Command>
           <Link
             href="/docs/cloud-and-headless"
             className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-accent-secondary/40 px-6 py-3 text-sm font-semibold text-brand-accent-tertiary transition-colors hover:bg-brand-accent-secondary/10 hover:border-brand-accent-secondary"

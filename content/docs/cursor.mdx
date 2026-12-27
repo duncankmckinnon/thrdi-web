@@ -43,8 +43,8 @@ Dispatched `Task` subagents — including background, parallel, and nested child
 
 For remote Cursor Cloud Agents, thirdeye supports two additional capture modes documented in full in [Cloud Agents & Headless VMs](/docs/cloud-and-headless):
 
-- **In-VM project hooks**: `thirdeye cursor cloud init --with-environment` scaffolds fail-open `.cursor/hooks.json` + `.cursor/hooks/thirdeye_hook.sh` shims and `uv` installation in `.cursor/environment.json`.
-- **Background watcher & Admin billing**: `thirdeye cursor cloud enable` (or `thirdeye setup`) runs an OS background watcher for REST/SSE Cloud sync (`thirdeye cursor sync`, `watch`, `status`) plus automatic Team/Enterprise Admin API usage reconciliation (`thirdeye cursor sync-usage`, `cursor.billing.*`).
+- **In-VM project hooks**: `thirdeye cloud add --cursor` scaffolds `.cursor/hooks.json` + `.cursor/hooks/thirdeye_hook.sh` shims and `uv` installation in `.cursor/environment.json`.
+- **Background watcher & Admin billing**: the same command (or `thirdeye setup`) runs an OS background watcher for REST/SSE Cloud sync (`thirdeye cursor sync`, `watch`, `status`) plus automatic Team/Enterprise Admin API usage reconciliation (`thirdeye cursor sync-usage`, `cursor.billing.*`).
 
 ## Bundled skills and Logfire MCP
 
