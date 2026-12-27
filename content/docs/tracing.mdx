@@ -14,7 +14,7 @@ Enable any of these with `thirdeye add --<platform>`. Each one is idempotent and
 
 | Platform | Command | Config & capture model |
 |---|---|---|
-| **[Claude Code](/docs/claude)** | `thirdeye add --claude` | Writes `~/.claude/settings.json`. Captures 16 lifecycle hooks (`PreCompact`/`PostCompact`, `PermissionDenied`, `SubagentStart`/`SubagentStop`), links permission decisions, marks failed tools, and streams live mid-turn spans. |
+| **[Claude Code](/docs/claude)** | `thirdeye add --claude` | Writes `~/.claude/settings.json`. Captures 16 lifecycle hooks (`PreCompact`/`PostCompact`, `PermissionDenied`, `SubagentStart`/`SubagentStop`), links permission decisions, marks failed tools, and streams live mid-turn spans. [Cloud sessions](/docs/claude#cloud-sessions) have their own setup. |
 | **[Codex](/docs/codex)** | `thirdeye add --codex` | Writes `~/.codex/config.toml` (`notify`) and `~/.codex/hooks.json`. Fuses hook events with rollout JSONL, nested code-mode tool calls, and deduplicated subagents. Pass `--force` only to replace an existing `notify` program. |
 | **[Cursor](/docs/cursor)** | `thirdeye add --cursor` | Writes `~/.cursor/hooks.json` for both the IDE and `cursor-agent` CLI (`preToolUse`, `subagentStart`, `subagentStop`, background/parallel `Task` trees, deduplicated interactions). Also supports Cloud Agent project hooks and REST/SSE sync. |
 | **[Copilot](/docs/copilot)** | `thirdeye add --copilot` | Writes `$COPILOT_HOME/hooks/thirdeye.json` (default `~/.copilot/hooks/thirdeye.json`). Archive-first capture of the CLI, with native nano-AI-unit accounting. VS Code Copilot Chat and the Copilot Coding Agent have their own setup commands. |

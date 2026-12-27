@@ -14,7 +14,7 @@ section: Local
   Download All Skills
 </TrackedDownloadLink>
 
-thirdeye ships five `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, Pi, and any client that reads `.agents/skills/`.
+thirdeye ships six `SKILL.md`-format skills so the agents you trace can also *use* their history. Installed once into a repo or user plugin directory, they are discoverable by Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, Pi, and any client that reads `.agents/skills/`.
 
 ## The bundled skills
 
@@ -65,6 +65,18 @@ Setup and diagnostics for live [Logfire export](/docs/logfire) and Logfire MCP a
 
 It handles thirdeye's own export path only — it will not instrument an unrelated application with the Logfire SDK.
 
+### `thirdeye-cloud-setup`
+
+A step-by-step walkthrough for capturing agents that run in the cloud: [Claude Code cloud sessions](/docs/claude#cloud-sessions), [Cursor and Grok Build Cloud Agents](/docs/cloud-and-headless), the [Copilot Coding Agent](/docs/copilot#copilot-coding-agent), and agents on headless VMs. Teaches an agent to:
+
+- Check what is already set up before changing anything.
+- Scaffold the repository hooks and show you the files to commit.
+- Hand you the cloud-side settings as one list with exact variable names. It never asks for, types, or prints a token.
+- Give you the `enable` command to run in your own terminal, where the token prompt is hidden.
+- Confirm delivery with a new cloud session, and report setup as unconfirmed until that session arrives.
+
+Use this when cloud sessions are missing from `thirdeye list`, or when setting up a new repository or cloud environment.
+
 ### `thirdeye-filter`
 
 A directive used by the browser UI's [Ask panel](/docs/ui#ask-panel-agentic-filters) to translate natural-language queries ("long-lasting antigravity runs this week") into the structured filter JSON the UI applies to your sessions or search view. Installed automatically with the other skills; not normally invoked directly by you or your agents.
@@ -97,6 +109,8 @@ This creates:
 ├── thirdeye-logfire/
 │   ├── SKILL.md
 │   └── references/
+├── thirdeye-cloud-setup/
+│   └── SKILL.md
 └── thirdeye-filter/
     └── SKILL.md
 ```

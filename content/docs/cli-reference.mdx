@@ -11,9 +11,10 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 
 | Command | Description |
 |---|---|
-| `thirdeye setup` | Interactively configure tracing, agent skills, live export, and the Cloud background watcher. |
+| `thirdeye setup` | Interactively configure tracing, agent skills, live export, and the cloud watchers. |
 | `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, `--grok`, `--opencode`, or `--pi`. |
 | `thirdeye remove --<platform>` | Detach hooks/plugins for a platform (captured data on disk is untouched). |
+| `thirdeye claude cloud <cmd>` | Capture Claude Code cloud sessions (`init`, `remove`, `enable`, `disable`, `status`, `sync`, `watch`, `setup-script`). |
 | `thirdeye grok` / `cursor` | Sync, watch, status, Admin usage, or manage Cloud hooks & watcher (`cloud enable/disable/status/init/remove`). |
 | `thirdeye copilot ...` | Capture Copilot CLI, VS Code, and Coding Agent sessions, and run the background watcher. |
 | `thirdeye opencode sync` | Import OpenCode sessions, including those from before thirdeye was installed. |
@@ -50,7 +51,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 thirdeye setup
 ```
 
-Walks through four steps: tracing for any supported platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`); bundled agent skills; live export to Pydantic Logfire, an OpenTelemetry endpoint, both, or nowhere; and the Cloud Agents background watcher.
+Walks through five steps: tracing for any supported platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`); bundled agent skills; live export to Pydantic Logfire, an OpenTelemetry endpoint, both, or nowhere; the Cloud Agents background watcher; and Claude Code cloud sessions.
 
 ---
 
@@ -90,6 +91,30 @@ thirdeye remove --<platform>
 ```
 
 Reverses the corresponding `add`. Captured data on disk is left in place.
+
+---
+
+## Claude Code cloud sessions
+
+See [Claude Code cloud sessions](/docs/claude#cloud-sessions) for the full setup.
+
+### `thirdeye claude cloud`
+
+```bash
+thirdeye claude cloud init [--dir PATH]
+thirdeye claude cloud remove [--dir PATH]
+thirdeye claude cloud enable [--read-token TOKEN] [--owner NAME] [--interval 30.0]
+thirdeye claude cloud disable [--clear-token]
+thirdeye claude cloud status [--dir PATH] [--json]
+thirdeye claude cloud sync [--owner NAME | --all-owners] [--since 7d]
+thirdeye claude cloud watch [--interval 30.0] [--owner NAME | --all-owners]
+thirdeye claude cloud setup-script [--package SPEC]
+```
+
+- `init` / `remove` add or remove the repository hooks: `.claude/settings.json`, `.claude/hooks/thirdeye_hook.sh`, and `.claude/hooks/.gitattributes`.
+- `enable` / `disable` / `status` manage the saved Logfire read token and the OS background watcher. `enable` asks for the token without showing it when `--read-token` is omitted.
+- `sync` pulls cloud sessions into the local store once; `--since` takes an age such as `7d`, `12h`, or `30m`. `watch` does the same on an interval in the foreground.
+- `setup-script` prints a script for a cloud environment's **Setup script** field. `--package` chooses what the VM installs (default `thrdi`).
 
 ---
 
@@ -462,6 +487,7 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_CAPTURE_ENV` | Comma-separated env patterns (e.g. `WB_*`) overriding `capture_env` in `config.yaml`. |
 | `THIRDEYE_LOGFIRE_TOKEN` | Headless Logfire write token; automatically enables Logfire export when set. |
 | `THIRDEYE_LOGFIRE_ENABLED` | Explicitly enable/disable Logfire export (`1`/`true` vs `0`/`false`). |
+| `THIRDEYE_LOGFIRE_READ_TOKEN` | Logfire read token for `thirdeye claude cloud sync` and `watch`, overriding the saved one. |
 | `THIRDEYE_LOGFIRE_API_KEY` | Override the Logfire project dataset API key. |
 | `THIRDEYE_OTEL_ENDPOINT` | OpenTelemetry endpoint; automatically enables export when set. |
 | `THIRDEYE_OTEL_HEADERS` | Headers for that endpoint, as `name=value,name2=value2`. |
@@ -469,6 +495,7 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_OTEL_ENABLED` | Set to `0` to turn off every OpenTelemetry endpoint. |
 | `THIRDEYE_OTEL_SYNC` | Set to `1` in Cloud VMs or short-lived bot processes to flush OTel spans synchronously before hook exit. |
 | `THIRDEYE_OTEL_SYNC_TIMEOUT_MS` | Timeout in ms for synchronous OTel flush (default `3000`, capped at `300000`). |
+| `THIRDEYE_CLOUD_OWNER` | Set in a Claude Code cloud environment to label its sessions, so `thirdeye claude cloud enable --owner` can pull only yours. |
 | `THIRDEYE_GROK_CLOUD` | Set to `1` in Cloud VMs to disable local `--project` suppression and tag sessions `cloud` (alias: `THIRDEYE_CURSOR_CLOUD`). |
 | `THIRDEYE_GROK_CLOUD_API_KEY` | Cloud Agents REST & SSE API key (fallbacks: `THIRDEYE_CURSOR_API_KEY`, `CURSOR_API_KEY`). |
 | `THIRDEYE_GROK_ADMIN_API_KEY` | Team/Enterprise Admin API key for usage & billing (fallbacks: `THIRDEYE_CURSOR_ADMIN_API_KEY`, `CURSOR_ADMIN_API_KEY`). |
