@@ -11,7 +11,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 
 | Command | Description |
 |---|---|
-| `thirdeye setup` | Interactively configure tracing, agent skills, live export, and the cloud watchers. |
+| `thirdeye setup` | Interactively configure tracing, agent skills, live export, and the Cloud Agents watcher. |
 | `thirdeye add --<platform>` | Register hooks/plugins for `--claude`, `--codex`, `--cursor`, `--copilot`, `--antigravity`, `--grok`, `--opencode`, or `--pi`. |
 | `thirdeye remove --<platform>` | Detach hooks/plugins for a platform (captured data on disk is untouched). |
 | `thirdeye cloud <cmd>` | Set up and inspect cloud agent capture for any platform (`add`, `remove`, `status`, `sync`, `list`, `watch`, `setup`). |
@@ -51,7 +51,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 thirdeye setup
 ```
 
-Walks through five steps: tracing for any supported platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`); bundled agent skills; live export to Pydantic Logfire, an OpenTelemetry endpoint, both, or nowhere; the Cloud Agents background watcher; and Claude Code cloud sessions.
+Walks through four steps: tracing for any supported platform (`claude`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `opencode`, `pi`); bundled agent skills; live export to Pydantic Logfire, an OpenTelemetry endpoint, both, or nowhere; and the Cloud Agents background watcher.
 
 ---
 
@@ -96,21 +96,21 @@ Reverses the corresponding `add`. Captured data on disk is left in place.
 
 ## Cloud agents
 
-One set of commands covers every platform that runs agents in the cloud. Name platforms with `--claude`, `--cursor`, `--grok`, and `--copilot`. See [Claude Code cloud sessions](/docs/claude#cloud-sessions), [Cloud & headless](/docs/cloud-and-headless), and [Copilot](/docs/copilot#copilot-coding-agent) for each platform's setup.
+One set of commands covers every platform that runs agents in the cloud. Name platforms with `--cursor`, `--grok`, and `--copilot`. See [Cloud & headless](/docs/cloud-and-headless) and [Copilot](/docs/copilot#copilot-coding-agent) for each platform's setup. Claude Code is traced on your own machine with `thirdeye add --claude`.
 
 ### `thirdeye cloud add` / `remove`
 
 ```bash
-thirdeye cloud add --<platform>... [--dir PATH] [--no-hooks] [--no-watcher] [--no-install] [--owner NAME | --all-owners]
+thirdeye cloud add --<platform>... [--dir PATH] [--no-hooks] [--no-watcher] [--no-install] [--destination logfire|otlp]
 thirdeye cloud remove --<platform>... [--dir PATH] [--watcher] [--no-hooks] [--clear-credentials]
 ```
 
 `add` does two things for each platform named:
 
 - **Repository hooks.** Writes the platform's hooks into the repository, plus the file that installs `thrdi` in the cloud VM (`.cursor/environment.json` for Cursor and Grok Build, `.github/workflows/copilot-setup-steps.yml` for Copilot). `--no-install` leaves that file out.
-- **Watcher.** Starts the background service that copies cloud sessions to this machine, asking for a credential when none is saved: a Logfire read token for Claude Code, a Cloud API key for Cursor and Grok Build, which share one watcher. Copilot has none.
+- **Watcher.** Starts the background service that copies cloud sessions to this machine, asking for a credential when none is saved: a Cloud API key for Cursor and Grok Build, which share one watcher. Copilot has none.
 
-It ends with the settings to enter in each platform's cloud environment. `--no-hooks` only starts the watchers and `--no-watcher` only writes the hooks. `--owner` sets the Claude Code owner filter and `--all-owners` clears it.
+It ends with the settings to enter in each platform's cloud environment. `--destination` chooses which export settings they show: `logfire` for `THIRDEYE_LOGFIRE_TOKEN`, or `otlp` for `THIRDEYE_OTEL_ENDPOINT` with optional `THIRDEYE_OTEL_HEADERS` and `THIRDEYE_OTEL_CONTENT=full`. Without it they follow your saved export settings. `--no-hooks` only starts the watchers and `--no-watcher` only writes the hooks.
 
 `remove` takes the hooks out of the repository. `--watcher` also stops the watcher, `--clear-credentials` removes its saved credentials, and `--no-hooks` leaves the repository alone.
 
@@ -120,13 +120,13 @@ It ends with the settings to enter in each platform's cloud environment. `--no-h
 thirdeye cloud status [--<platform>...] [--dir PATH] [--json]
 ```
 
-Shows each platform's repository hooks, saved credential, watcher, and sync state. With no platform it covers all four.
+Shows each platform's repository hooks, saved credential, watcher, and sync state. With no platform it covers all three.
 
 ### `thirdeye cloud sync` / `watch`
 
 ```bash
-thirdeye cloud sync [--<platform>...] [--since 7d] [--owner NAME | --all-owners]
-thirdeye cloud watch --<platform> [--interval SECONDS] [--owner NAME | --all-owners]
+thirdeye cloud sync [--<platform>...] [--since 7d]
+thirdeye cloud watch --<platform> [--interval SECONDS]
 ```
 
 `sync` pulls cloud sessions into the local store once. With no platform it pulls every platform that has a saved credential. `--since` takes an age such as `7d`, `12h`, or `30m`. `watch` does the same on an interval in the foreground, one watcher per run.
@@ -142,10 +142,10 @@ Lists the cloud sessions in the local store, in the same output as `thirdeye lis
 ### `thirdeye cloud setup`
 
 ```bash
-thirdeye cloud setup --<platform> [--package SPEC]
+thirdeye cloud setup --<platform>
 ```
 
-Prints what installs thirdeye in a platform's cloud environment: the script for a Claude Code environment's **Setup script** field, the `.cursor/environment.json` for Cursor and Grok Build, or the setup workflow for Copilot. `--package` chooses what a Claude Code VM installs (default `thrdi`).
+Prints what installs thirdeye in a platform's cloud environment: the `.cursor/environment.json` for Cursor and Grok Build, or the setup workflow for Copilot.
 
 ---
 
@@ -495,7 +495,6 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_CAPTURE_ENV` | Comma-separated env patterns (e.g. `WB_*`) overriding `capture_env` in `config.yaml`. |
 | `THIRDEYE_LOGFIRE_TOKEN` | Headless Logfire write token; automatically enables Logfire export when set. |
 | `THIRDEYE_LOGFIRE_ENABLED` | Explicitly enable/disable Logfire export (`1`/`true` vs `0`/`false`). |
-| `THIRDEYE_LOGFIRE_READ_TOKEN` | Logfire read token for `thirdeye cloud sync` and `watch`, overriding the saved one. |
 | `THIRDEYE_LOGFIRE_API_KEY` | Override the Logfire project dataset API key. |
 | `THIRDEYE_OTEL_ENDPOINT` | OpenTelemetry endpoint; automatically enables export when set. |
 | `THIRDEYE_OTEL_HEADERS` | Headers for that endpoint, as `name=value,name2=value2`. |
@@ -503,7 +502,6 @@ Install bundled skills as symlinks (copy fallback on Windows without symlink pri
 | `THIRDEYE_OTEL_ENABLED` | Set to `0` to turn off every OpenTelemetry endpoint. |
 | `THIRDEYE_OTEL_SYNC` | Set to `1` in Cloud VMs or short-lived bot processes to flush OTel spans synchronously before hook exit. |
 | `THIRDEYE_OTEL_SYNC_TIMEOUT_MS` | Timeout in ms for synchronous OTel flush (default `3000`, capped at `300000`). |
-| `THIRDEYE_CLOUD_OWNER` | Set in a Claude Code cloud environment to label its sessions, so `thirdeye cloud add --claude --owner` can pull only yours. |
 | `THIRDEYE_GROK_CLOUD` | Set to `1` in Cloud VMs to disable local `--project` suppression and tag sessions `cloud` (alias: `THIRDEYE_CURSOR_CLOUD`). |
 | `THIRDEYE_GROK_CLOUD_API_KEY` | Cloud Agents REST & SSE API key (fallbacks: `THIRDEYE_CURSOR_API_KEY`, `CURSOR_API_KEY`). |
 | `THIRDEYE_GROK_ADMIN_API_KEY` | Team/Enterprise Admin API key for usage & billing (fallbacks: `THIRDEYE_CURSOR_ADMIN_API_KEY`, `CURSOR_ADMIN_API_KEY`). |

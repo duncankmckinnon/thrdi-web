@@ -1,6 +1,6 @@
 ---
 title: Claude Code
-description: Lifecycle hooks, live mid-turn spans, permission decision linkage, nested subagent tracing, and cloud session capture for Claude Code.
+description: Lifecycle hooks, live mid-turn spans, permission decision linkage, and nested subagent tracing for Claude Code.
 order: 1
 parent: tracing
 ---
@@ -55,65 +55,6 @@ thirdeye tail-parses Claude's JSONL transcript (`message.usage`), collapsing per
 - `gen_ai.usage.input_tokens` uses cache-inclusive counts (including `cache_read_input_tokens` and `cache_creation_input_tokens`).
 - Client-side `genai-prices` calculates accurate `operation.cost` on every `chat` span.
 - Turns export under `gen_ai.agent.name = "claude-code[<model>]"` (dominant model across the turn).
-
-## Cloud sessions
-
-Sessions that run in Anthropic's cloud (Claude Code on the web, `claude --remote`, and cloud sessions started from the desktop app) are captured by hooks inside the cloud VM. Each turn leaves the VM through [Pydantic Logfire](/docs/logfire), and a background watcher on your machine copies it into the local store, tagged `cloud` and linked back to the session on claude.ai.
-
-Setup has two parts.
-
-### 1. Add the hooks and start the watcher
-
-```bash
-thirdeye cloud add --claude                # run at the repository root
-thirdeye cloud add --claude --owner NAME   # only pull sessions sent with that owner
-```
-
-It writes three files; commit them: `.claude/settings.json`, `.claude/hooks/thirdeye_hook.sh`, and `.claude/hooks/.gitattributes`. In a cloud VM the hook script installs thirdeye when the session starts. On a machine that already has `thirdeye add --claude`, the repository hooks stand down and each event is recorded once.
-
-It then starts the watcher, asking for a Logfire **read** token the first time. That is a separate token for the same Logfire project, saved in `<thirdeye_home>/config.yaml`. The watcher runs as a background service (`launchd`, `systemd --user`, or Windows Task Scheduler) that pulls every 30 seconds. In further repositories the watcher is already running, so the command only writes the hooks. [`thirdeye setup`](/docs/getting-started#interactive-setup) offers this step too.
-
-Repository hooks cover single-repo cloud sessions, which are the ones that read a repository's hooks.
-
-### 2. Configure the cloud environment
-
-In the environment's settings at claude.ai/code:
-
-| Setting | Value |
-|---|---|
-| Network access | Allow your region's Logfire host: `logfire-us.pydantic.dev` or `logfire-eu.pydantic.dev`. |
-| `THIRDEYE_LOGFIRE_TOKEN` | A Logfire **write** token. |
-| `THIRDEYE_CLOUD_OWNER` | Optional. Your name, when several people send to one Logfire project. |
-
-Everyone who can use the environment can read its variables, so use a write-only token there.
-
-Shortly after a turn ends, the session is in `thirdeye cloud list --claude` with its events and token usage. Turn traces go to Logfire straight from the VM, as they do for local sessions.
-
-### A whole environment at once
-
-To cover every repository that uses a cloud environment without committing anything to them, paste a setup script into the environment's **Setup script** field:
-
-```bash
-thirdeye cloud setup --claude              # prints the script
-thirdeye cloud add --claude --no-hooks     # start the watcher only
-```
-
-The script installs thirdeye in the VM and adds the hooks there. A repository that also has the repository hooks is still recorded once. Start one session in a repository without the hooks to confirm sessions arrive through the script.
-
-### Other commands
-
-```bash
-thirdeye cloud status --claude           # hooks, read token, watcher, and sync state
-thirdeye cloud sync --claude --since 1h  # pull once and print what was found
-thirdeye cloud watch --claude            # pull in the foreground instead of as a service
-thirdeye cloud remove --claude           # take the hooks out of a repository
-```
-
-See [`thirdeye cloud`](/docs/cli-reference#cloud-agents) for every option.
-
-The local copy needs Logfire. With only an [OpenTelemetry endpoint](/docs/otel#environment-variables) configured in the VM, traces reach that endpoint but nothing is copied to your machine.
-
-To have an agent walk you through this, install the [`thirdeye-cloud-setup`](/docs/skills#thirdeye-cloud-setup) skill.
 
 ## Bundled skills and Logfire MCP
 

@@ -42,13 +42,12 @@ Run the guided setup wizard to configure tracing, agent skills, live export, and
 thirdeye setup
 ```
 
-The wizard walks through five steps:
+The wizard walks through four steps:
 
 1. **Agent tracing** — choose which agents to trace: Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, or Pi.
 2. **Agent skills** — symlink the bundled skills into `.claude/skills/`, `.codex/skills/`, `.grok/skills/`, `~/.gemini/config/plugins/thirdeye/skills/`, and `.agents/skills/` (for Cursor, OpenCode, and Pi, or as the shared fallback).
 3. **Live export** — send sessions to Pydantic Logfire (browser sign-in, no keys to paste), to any OpenTelemetry endpoint, to both, or nowhere.
 4. **Cloud Agents** — optionally save Grok Build / Cursor Cloud API keys and start the OS background watcher (`launchd`, `systemd --user`, or Windows Task Scheduler).
-5. **Claude Code cloud sessions** — optionally save a Logfire read token, start the watcher that copies [cloud sessions](/docs/claude#cloud-sessions) to this machine, and add the hooks to the repository you run it in.
 
 ## Enable tracing
 
@@ -71,7 +70,7 @@ After the next agent run on that platform, a session will appear in `thirdeye li
 
 | Platform | CLI | IDE | App | Cloud |
 |---|---|---|---|---|
-| [Claude Code](/docs/claude) | ✅ | ✅ | ✅ | ✅ Hooks |
+| [Claude Code](/docs/claude) | ✅ | ✅ | ✅ | — |
 | [Codex](/docs/codex) | ✅ | ✅ | ✅ | — |
 | [Cursor](/docs/cursor) | ✅ | ✅ | ✅ | ✅ Hooks & API |
 | [Copilot](/docs/copilot) | ✅ | ✅ | — | ✅ Hooks |
