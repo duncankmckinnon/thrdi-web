@@ -96,8 +96,8 @@ const panels: Panel[] = [
         command: "thirdeye cloud add --copilot",
       },
       {
-        comment: "# Claude Code cloud sessions",
-        command: "thirdeye cloud add --claude",
+        comment: "# Or watch Grok Build and Cursor runs from here",
+        command: "thirdeye cloud add --grok --no-hooks",
       },
     ],
     links: [

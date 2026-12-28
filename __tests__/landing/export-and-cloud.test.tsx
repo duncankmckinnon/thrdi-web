@@ -22,7 +22,7 @@ describe("ExportAndCloud", () => {
     for (const cmd of [
       "thirdeye cloud add --grok --cursor",
       "thirdeye cloud add --copilot",
-      "thirdeye cloud add --claude",
+      "thirdeye cloud add --grok --no-hooks",
     ]) {
       expect(screen.getByText(commandText(cmd))).toBeInTheDocument();
     }

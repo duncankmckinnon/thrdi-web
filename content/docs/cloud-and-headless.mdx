@@ -1,6 +1,6 @@
 ---
 title: Cloud & Headless VMs
-description: Trace ephemeral Cloud Agent VMs, persistent Linux bots, and Claude Code, Cursor, Grok, or Copilot cloud runs via project hooks or an OS background watcher.
+description: Trace ephemeral Cloud Agent VMs, persistent Linux bots, and Cursor, Grok, or Copilot cloud runs via project hooks or an OS background watcher.
 order: 9
 parent: tracing
 ---
@@ -16,7 +16,7 @@ Beyond interactive workstation sessions, thirdeye supports unattended Linux bot 
 | **3. Cloud in-VM hooks** | Cloud Agent VMs | `thirdeye cloud add --grok` | Required |
 | **4. Cloud watcher** | Workstation | `thirdeye cloud add --grok` | Optional |
 
-`thirdeye cloud add` covers modes 3 and 4 in one command: it writes the repository hooks and starts the watcher. The same command sets up [Claude Code](/docs/claude#cloud-sessions) and [Copilot](/docs/copilot#copilot-coding-agent) cloud capture; see [`thirdeye cloud`](/docs/cli-reference#cloud-agents).
+`thirdeye cloud add` covers modes 3 and 4 in one command: it writes the repository hooks and starts the watcher. The same command sets up the [Copilot Coding Agent](/docs/copilot#copilot-coding-agent); see [`thirdeye cloud`](/docs/cli-reference#cloud-agents). Claude Code is traced on your own machine with `thirdeye add --claude`.
 
 This page covers Grok Build and Cursor. Every `thirdeye grok ...` subcommand is also available under `thirdeye cursor ...` as an identical alias.
 
@@ -84,6 +84,8 @@ Add these Runtime Secrets in your Grok Build / Cursor Cloud Agent settings:
 | `THIRDEYE_GROK_CLOUD=1` | Yes (Grok / Cloud) | Disables local `--project` suppression and tags sessions `cloud` (`grok.hosting = "cloud"`). |
 | `THIRDEYE_CURSOR_CLOUD=1` | Recommended | Disables local `.cursor/` suppression and tags sessions `cloud`. |
 | `THIRDEYE_CURSOR_ADMIN_API_KEY` | Optional | Enables automatic Team/Enterprise Admin API usage and cost capture during and after runs. |
+
+`thirdeye cloud add` ends by printing this list. To send traces to another OpenTelemetry endpoint, run it with `--destination otlp`: the list then shows `THIRDEYE_OTEL_ENDPOINT`, with optional `THIRDEYE_OTEL_HEADERS` and `THIRDEYE_OTEL_CONTENT=full`, as the export settings. See [OpenTelemetry export](/docs/otel#environment-variables).
 
 ### Remove project hooks
 
