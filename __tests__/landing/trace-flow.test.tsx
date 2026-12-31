@@ -22,7 +22,7 @@ describe("TraceFlow", () => {
       expect(within(link as HTMLElement).getByText(command)).toBeInTheDocument();
     }
 
-    expect(screen.getByText("~/.thirdeye")).toBeInTheDocument();
+    expect(screen.getByText("thirdeye")).toBeInTheDocument();
   });
 
   it("names all eight local agents", () => {

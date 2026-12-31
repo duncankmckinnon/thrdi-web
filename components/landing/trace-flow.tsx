@@ -187,7 +187,7 @@ function Store() {
         <span aria-hidden="true" className="absolute inset-3 rounded-full border border-brand-accent-primary/40 bg-brand-accent-primary/5" />
         <span aria-hidden="true" className="absolute inset-7 rounded-full border border-brand-accent-secondary/60 bg-brand-bg-primary shadow-[0_0_40px_-4px_rgba(34,211,238,0.45)]" />
         <span className="relative font-mono text-sm font-semibold text-brand-accent-tertiary">
-          ~/.thirdeye
+          thirdeye
         </span>
       </div>
       {/* Taken out of the flow on wide screens so the rings stay centred on the connectors */}
