@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/landing/hero";
 import { SupportedPlatforms } from "@/components/landing/platforms";
+import { TraceFlow } from "@/components/landing/trace-flow";
 import { ExportAndCloud } from "@/components/landing/export-and-cloud";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Features } from "@/components/landing/features";
@@ -10,7 +11,7 @@ import { CtaFooter } from "@/components/landing/cta-footer";
 export const metadata: Metadata = {
   title: "thirdeye — Trace every agent session, locally",
   description:
-    "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, and Pi — on your machine, headless VMs, and Cloud Agents, with live export to Logfire or any OpenTelemetry backend.",
+    "Local-first observability for Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, OpenCode, Pi, and any agent that emits OpenTelemetry — on your machine, headless VMs, and Cloud Agents, with live export to Logfire or any OpenTelemetry backend.",
 };
 
 export default function LandingPage() {
@@ -19,6 +20,7 @@ export default function LandingPage() {
       <Hero />
       <section className="bg-brand-bg-secondary/50">
         <SupportedPlatforms />
+        <TraceFlow />
       </section>
       <section>
         <ExportAndCloud />

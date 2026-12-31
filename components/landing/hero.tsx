@@ -13,6 +13,7 @@ const platforms = [
   { id: "grok", name: "Grok Build", href: "/docs/grok" },
   { id: "opencode", name: "OpenCode", href: "/docs/opencode", isNew: true },
   { id: "pi", name: "Pi", href: "/docs/pi", isNew: true },
+  { id: "otlp", name: "Any agent via OpenTelemetry", href: "/docs/otel-receiver", isNew: true },
 ];
 
 export function Hero() {

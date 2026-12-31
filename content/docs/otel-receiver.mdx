@@ -1,0 +1,87 @@
+---
+title: Receive OpenTelemetry traces
+description: Trace any agent that emits OpenTelemetry GenAI spans, on any provider, SDK, or framework, with a receiver on your machine.
+order: 21.5
+section: OpenTelemetry
+---
+
+Agents without a thirdeye integration come in through a local receiver. Any agent that emits OpenTelemetry [GenAI spans](https://opentelemetry.io/docs/specs/semconv/gen-ai/) becomes an ordinary session, with whatever its spans carry: prompts, model calls, tool calls, token usage, and replies.
+
+This is the other direction from [OpenTelemetry export](/docs/otel), which sends captured sessions out.
+
+## Start the receiver
+
+```bash
+thirdeye receiver start    # run it as a background service
+thirdeye receiver status   # address, spans received, and the variables below
+thirdeye receiver stop     # stop and remove the service
+```
+
+`thirdeye receiver run` runs it in the foreground instead. It listens on port 4318. `--port N` on `start` or `run` picks another port, which is remembered.
+
+The receiver accepts traces from this machine only.
+
+## Point an agent at it
+
+Set these where the agent runs:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_SERVICE_NAME=release-bot    # the name its sessions are filed under
+```
+
+Any OpenTelemetry SDK, framework, or agent that exports OTLP over HTTP can send here.
+
+## What thirdeye reads
+
+thirdeye reads the GenAI attributes the spans carry and leaves out what they do not.
+
+| Span (`gen_ai.operation.name`) | Becomes |
+|---|---|
+| `invoke_agent` | A turn |
+| `chat`, `text_completion`, `generate_content` | A model call |
+| `execute_tool` | A tool call |
+
+- Prompts and replies come from `gen_ai.input.messages` and `gen_ai.output.messages`.
+- Token usage comes from `gen_ai.usage.*`.
+- The model comes from `gen_ai.response.model` or `gen_ai.request.model`.
+- Other spans in the trace are kept as events on the turn.
+
+## Where sessions appear
+
+Received sessions are in `thirdeye list`, the [browser UI](/docs/ui), [search](/docs/search-tags), [evals](/docs/evals), and [`thirdeye usage`](/docs/usage-tokens), next to the agents you trace with hooks.
+
+They are filed under a platform named after the agent's `service.name`, which you set with `OTEL_SERVICE_NAME`:
+
+- The name is lower-cased, and characters other than letters, digits, `_`, and `-` become `-`. At most 40 characters are kept.
+- A name that matches a built-in agent gets an `-otlp` suffix: `claude` becomes `claude-otlp`.
+- An empty or `unknown_service` name becomes `otlp`.
+
+The session id is the agent's `gen_ai.conversation.id` when it sends one, otherwise the trace id. A conversation id that cannot be used as a folder name is replaced by a short hash.
+
+## When a turn appears
+
+A turn appears when it ends: when its `invoke_agent` span arrives with every span above it.
+
+- An agent that runs inside a longer span appears when that span ends, or once the trace has been quiet for an hour.
+- Later turns in the same trace appear the same way.
+- A trace with no agent span appears as one turn after a minute of quiet.
+
+## Export
+
+Each received turn is exported once, when it is first written, to the destinations you have saved: [Pydantic Logfire](/docs/logfire), your [OpenTelemetry endpoints](/docs/otel), or both.
+
+An endpoint limited to certain agents needs the received platform's name in its `platforms` list in `~/.thirdeye/config.yaml`.
+
+Destinations set only in the shell environment are not used by the background service. `start` and `status` name them. Save them with `thirdeye logfire enable` or `thirdeye otel enable`.
+
+## Agents you already trace
+
+An agent that thirdeye captures through hooks and that also sends spans here is recorded twice, so its tokens are counted twice. Use one or the other.
+
+## Troubleshooting
+
+1. `thirdeye receiver status` shows whether the receiver is running and how many spans it has received. The service log is `~/.thirdeye/logs/receiver.log`.
+2. If port 4318 is taken, often by a local OpenTelemetry Collector, start the receiver with `--port` and point the agent at that port.
+3. A turn inside a wrapping span that has not ended appears after an hour of quiet. So does a turn whose agent span never arrives, marked `interrupted`. Spans that arrive after an `interrupted` turn are not added to the session.

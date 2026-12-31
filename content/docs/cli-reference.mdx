@@ -21,6 +21,7 @@ Every `thirdeye` subcommand. The `thirdeye` and `thrdi` binaries are aliases —
 | `thirdeye pi sync` | Import Pi sessions, including those from before thirdeye was installed. |
 | `thirdeye logfire <cmd>` | Manage live Pydantic Logfire export (`enable`, `status`, `disable`). |
 | `thirdeye otel <cmd>` | Manage export to OpenTelemetry endpoints (`enable`, `test`, `status`, `disable`, `remove`). |
+| `thirdeye receiver <cmd>` | Receive OpenTelemetry traces from any agent as sessions (`start`, `status`, `stop`, `run`). |
 | `thirdeye capture-env <cmd>` | Manage env var patterns (`show`, `set`, `clear`; e.g. `WB_*`) captured as tags and span attributes. |
 | `thirdeye list` | List recent sessions across all platforms, newest first (JSONL default, or `--tree`). |
 | `thirdeye events` / `show <id>` | Print all events for a session (`events` annotates eval findings by default). |
@@ -290,6 +291,17 @@ thirdeye otel remove <name>
 ```
 
 Send sessions to one or more OTLP/HTTP endpoints. `--header`, `--platform`, and `--attribute` are repeatable. `test` and `disable` cover every endpoint unless you pass `--name`.
+
+### `thirdeye receiver`
+
+```bash
+thirdeye receiver start [--port N]
+thirdeye receiver status
+thirdeye receiver stop
+thirdeye receiver run [--port N]
+```
+
+Receive OpenTelemetry traces from any agent on this machine and store them as sessions. `start` runs the receiver as a background service and `run` runs it in the foreground. It listens on port 4318 unless you pass `--port`, which is remembered. `status` shows the address, the spans received, and the variables to set where the agent runs. See [Receive OpenTelemetry traces](/docs/otel-receiver).
 
 ---
 
