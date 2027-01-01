@@ -7,12 +7,12 @@ import { getAllDocs, getDocSlugs } from "@/lib/docs";
 const DOCS_DIR = path.join(process.cwd(), "content", "docs");
 
 describe("docs content integrity", () => {
-  it("loads all 23 docs with valid metadata and parents", () => {
+  it("loads all 24 docs with valid metadata and parents", () => {
     const docs = getAllDocs();
     const slugs = new Set(getDocSlugs());
     const bySlug = new Map(docs.map((doc) => [doc.slug, doc]));
 
-    expect(docs).toHaveLength(23);
+    expect(docs).toHaveLength(24);
     for (const childSlug of [
       "claude",
       "codex",
@@ -51,7 +51,7 @@ describe("docs content integrity", () => {
       "skills",
       "cli-reference",
     ]);
-    expect(inSection("OpenTelemetry")).toEqual(["otel", "otel-backends", "logfire"]);
+    expect(inSection("OpenTelemetry")).toEqual(["otel", "otel-backends", "otel-receiver", "logfire"]);
     expect(inSection("Misc")).toEqual(["workbench"]);
   });
 

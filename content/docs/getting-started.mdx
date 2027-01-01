@@ -79,6 +79,8 @@ After the next agent run on that platform, a session will appear in `thirdeye li
 | [OpenCode](/docs/opencode) | ✅ | ✅ | ✅ | — |
 | [Pi](/docs/pi) | ✅ | — | — | — |
 
+An agent that is not listed can still be traced if it emits OpenTelemetry: start a local receiver with `thirdeye receiver start` and point the agent at it. See [Receive OpenTelemetry traces](/docs/otel-receiver).
+
 CLI capture also works on headless machines. Copilot in VS Code has [its own setup command](/docs/copilot), and the Copilot Coding Agent is set up with `thirdeye cloud add --copilot`.
 
 ### Import earlier sessions
@@ -146,6 +148,7 @@ Existing session data on disk is untouched — you can re-enable later and pick 
 - **[Cloud Agents & Headless VMs](/docs/cloud-and-headless)** — persistent bot VMs, `.grok/` / `.cursor/` project hooks, and OS background watchers.
 - **[Pydantic Logfire](/docs/logfire)** — stream live mid-turn and completed turn traces to Logfire.
 - **[OpenTelemetry export](/docs/otel)** — send the same traces to a Collector or any OTLP/HTTP backend, with [setup examples](/docs/otel-backends) for Databricks and others.
+- **[Receive OpenTelemetry traces](/docs/otel-receiver)** — trace any agent that emits OpenTelemetry GenAI spans, on any provider or framework.
 - **[Search & tags](/docs/search-tags)** — slice your history by content, tag, platform, or time.
 - **[Token usage & cost](/docs/usage-tokens)** — per-call input/output token rollups and cost pricing.
 - **[Evaluations & agent CLI](/docs/evals)** — grade recorded sessions with LLM-as-judge rubrics or run `thirdeye agent`.

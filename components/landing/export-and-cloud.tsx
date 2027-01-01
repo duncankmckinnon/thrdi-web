@@ -105,6 +105,54 @@ const panels: Panel[] = [
       { label: "Copilot Coding Agent", href: "/docs/copilot#copilot-coding-agent" },
     ],
   },
+  {
+    id: "receive",
+    title: "Bring any agent with OpenTelemetry",
+    intro:
+      "No integration needed. Point any agent that emits OpenTelemetry GenAI spans at a receiver on your machine, and it becomes a session like any other.",
+    options: [
+      {
+        name: "Any SDK or framework",
+        detail:
+          "Whatever provider it is built on, as long as it exports OTLP over HTTP.",
+      },
+      {
+        name: "Sessions like any other",
+        detail:
+          "In list, search, the browser UI, usage, and evals, next to your other agents.",
+      },
+      {
+        name: "Reads the GenAI conventions",
+        detail:
+          "Agent spans become turns, model spans become model calls, and tool spans become tool calls.",
+      },
+      {
+        name: "Exported onward",
+        detail:
+          "Received turns go to the same destinations as every other agent.",
+      },
+    ],
+    codeTitle: "Start the receiver, then point an agent at it",
+    code: [
+      {
+        comment: "# Run the receiver as a background service",
+        command: "thirdeye receiver start",
+      },
+      {
+        comment: "# Where the agent runs",
+        command:
+          "export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318\nexport OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf\nexport OTEL_SERVICE_NAME=release-bot",
+      },
+      {
+        comment: "# Its sessions, next to the rest",
+        command: "thirdeye list",
+      },
+    ],
+    links: [
+      { label: "Receiver guide", href: "/docs/otel-receiver" },
+      { label: "GenAI span mapping", href: "/docs/otel-receiver#what-thirdeye-reads" },
+    ],
+  },
 ];
 
 export function ExportAndCloud() {

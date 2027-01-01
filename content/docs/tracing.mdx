@@ -22,6 +22,7 @@ Enable any of these with `thirdeye add --<platform>`. Each one is idempotent and
 | **[Grok Build](/docs/grok)** | `thirdeye add --grok` | Writes `$GROK_HOME/hooks/thirdeye.json` (default `~/.grok/hooks/thirdeye.json`) with 13 passive hooks. Correlates `updates.jsonl` and `summary.json`, records exact `costUsdTicks / 1e10` USD cost, and supports bot VMs and Cloud Agents. |
 | **[OpenCode](/docs/opencode)** | `thirdeye add --opencode` | Writes a plugin, `~/.config/opencode/plugins/thirdeye.js`, for OpenCode 1 and 2. Reads turns, subagents, usage, and cost from OpenCode's database, and can import earlier sessions. |
 | **[Pi](/docs/pi)** | `thirdeye add --pi` | Writes an extension, `~/.pi/agent/extensions/thirdeye.js`. Reads turns, forks, usage, and cost from Pi's session files, and can import earlier sessions. |
+| **[Any other agent](/docs/otel-receiver)** | `thirdeye receiver start` | Runs a receiver on this machine. Any agent that emits OpenTelemetry GenAI spans over OTLP/HTTP becomes a session, filed under its `service.name`. |
 
 Once captured, every platform shares the same query surface: `thirdeye list`, `events`, `search`, `usage`, `tag`, `eval`, and `agent` all work identically across them.
 

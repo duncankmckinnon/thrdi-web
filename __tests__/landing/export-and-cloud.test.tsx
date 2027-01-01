@@ -28,4 +28,12 @@ describe("ExportAndCloud", () => {
     }
     expect(screen.getByRole("link", { name: "Cloud & headless guide" })).toHaveAttribute("href", "/docs/cloud-and-headless");
   });
+
+  it("shows how to receive traces from any agent", () => {
+    render(<ExportAndCloud />);
+
+    expect(screen.getByRole("heading", { name: "Bring any agent with OpenTelemetry" })).toBeInTheDocument();
+    expect(screen.getByText(commandText("thirdeye receiver start"))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Receiver guide" })).toHaveAttribute("href", "/docs/otel-receiver");
+  });
 });
